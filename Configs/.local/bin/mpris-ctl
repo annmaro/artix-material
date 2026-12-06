@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+cmd="${1:-play-pause}"
+
+if command -v playerctl >/dev/null 2>&1; then
+  case "$cmd" in
+    play-pause) exec playerctl play-pause ;;
+    next) exec playerctl next ;;
+    previous) exec playerctl previous ;;
+    stop) exec playerctl stop ;;
+  esac
+fi
+
+method=""
+case "$cmd" in
+  play-pause) method="PlayPause" ;;
+  next) method="Next" ;;
+  previous) method="Previous" ;;
+  stop) method="Stop" ;;
+  *) echo "Usage: mpris-ctl {play-pause|next|previous|stop}" >&2; exit 1 ;;
+esac
+
+player=$(gdbus call --session --dest org.freedesktop.DBus \
+  --object-path /org/freedesktop/DBus \
+  --method org.freedesktop.DBus.ListNames 2>/dev/null \
+  | grep -oE "org\.mpris\.MediaPlayer2\.[^'\"]+" \
+  | head -n 1 || true)
+
+if [ -n "$player" ]; then
+  gdbus call --session --dest "$player" \
+    --object-path /org/mpris/MediaPlayer2 \
+    --method "org.mpris.MediaPlayer2.Player.$method" >/dev/null 2>&1 || true
+fi

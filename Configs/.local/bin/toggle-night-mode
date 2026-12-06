@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if pgrep -x wlsunset >/dev/null 2>&1; then
+  pkill -x wlsunset
+else
+  nohup wlsunset -t 4000 -T 6500 >/dev/null 2>&1 &
+fi

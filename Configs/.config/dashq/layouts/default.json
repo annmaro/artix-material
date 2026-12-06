@@ -1,0 +1,35 @@
+{
+  "bar": {
+    "style": "full",
+    "position": "top",
+    "height": 44,
+    "opacity": 0.78,
+    "buttonRadius": 0,
+    "margin": { "top": 0, "bottom": 0, "horizontal": 0 },
+    "widgets": {
+      "start": [
+        "widgets/LauncherWidget.qml",
+        "widgets/TagsWidget.qml",
+        "widgets/FocusedWidget.qml"
+      ],
+      "center": [
+        "widgets/ClockWidget.qml",
+        "widgets/MusicWidget.qml"
+      ],
+      "end": [
+        "widgets/BatteryWidget.qml",
+        "widgets/WeatherWidget.qml",
+        "widgets/SysinfoWidget.qml",
+        "widgets/ClipboardWidget.qml",
+        "widgets/BrightnessWidget.qml",
+        "widgets/NetworkWidget.qml",
+        "widgets/VolumeWidget.qml",
+        "widgets/TrayWidget.qml",
+        "widgets/NotificationsWidget.qml",
+        "widgets/ThemeWidget.qml",
+        "widgets/BarPresetWidget.qml",
+        "widgets/ControlCenterWidget.qml"
+      ]
+    }
+  }
+}

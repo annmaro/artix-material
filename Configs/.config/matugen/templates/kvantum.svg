@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <rect id="PanelButtonCommand-normal" x="8" y="8" width="32" height="32" rx="6" fill="{{colors.surface_container_high.default.hex}}" stroke="{{colors.outline_variant.default.hex}}" stroke-width="1"/>
+  <rect id="PanelButtonCommand-mouse-over" x="48" y="8" width="32" height="32" rx="6" fill="{{colors.primary_container.default.hex}}" stroke="{{colors.primary.default.hex}}" stroke-width="1"/>
+  <rect id="PanelButtonCommand-pressed" x="88" y="8" width="32" height="32" rx="6" fill="{{colors.primary.default.hex}}"/>
+  <rect id="PanelButtonCommand-toggled" x="128" y="8" width="32" height="32" rx="6" fill="{{colors.primary.default.hex}}"/>
+  <rect id="ItemView-normal" x="8" y="48" width="32" height="32" rx="4" fill="none"/>
+  <rect id="ItemView-mouse-over" x="48" y="48" width="32" height="32" rx="4" fill="{{colors.surface_container_highest.default.hex}}"/>
+  <rect id="ItemView-toggled" x="88" y="48" width="32" height="32" rx="4" fill="{{colors.primary_container.default.hex}}"/>
+  <rect id="Menu-normal" x="8" y="88" width="48" height="48" rx="8" fill="{{colors.surface_container.default.hex}}" stroke="{{colors.outline_variant.default.hex}}" stroke-width="1"/>
+  <rect id="MenuItem-normal" x="64" y="88" width="32" height="24" rx="4" fill="none"/>
+  <rect id="MenuItem-mouse-over" x="104" y="88" width="32" height="24" rx="4" fill="{{colors.primary_container.default.hex}}"/>
+  <rect id="Frame-normal" x="8" y="144" width="32" height="32" rx="6" fill="{{colors.surface_container_low.default.hex}}" stroke="{{colors.outline_variant.default.hex}}" stroke-width="1"/>
+  <rect id="ProgressBar-normal" x="48" y="144" width="32" height="10" rx="5" fill="{{colors.surface_container_highest.default.hex}}"/>
+  <rect id="ProgressBar-toggled" x="88" y="144" width="32" height="10" rx="5" fill="{{colors.primary.default.hex}}"/>
+</svg>

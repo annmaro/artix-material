@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Waytrogen invokes: executable_script <monitor> <wallpaper_path> <state_json>
+wallpaper="${2:-${1:-}}"
+exec "${HOME}/.local/bin/theme-ctl" reload "$wallpaper"

@@ -1,0 +1,49 @@
+# Core Artix + Umbriel + dashq stack
+# Format: package_name (comments start with #)
+
+# Compositor & Shell
+umbriel
+quickshell-git
+foot
+fuzzel
+fnott
+
+# Wallpaper & Dynamic Theming
+awww
+waytrogen
+matugen
+imagemagick
+adw-gtk-theme
+
+# Wayland Utilities & Media
+grim
+slurp
+satty
+wl-clipboard
+cliphist
+wlsunset
+hyprpicker
+wf-recorder
+brightnessctl
+wireplumber
+pipewire
+pipewire-pulse
+pipewire-alsa
+playerctl
+
+# Desktop Apps & CLI Tools
+thunar
+neovim
+btop
+jq
+python
+gawk
+procps-ng
+networkmanager
+bluez
+bluez-utils
+elogind
+dinit
+ttf-jetbrains-mono-nerd
+noto-fonts
+noto-fonts-emoji

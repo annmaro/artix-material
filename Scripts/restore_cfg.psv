@@ -1,0 +1,44 @@
+# Pipe-separated config deployment manifest (HyDE-style)
+# Format: flag|target_dir|items|dependency
+#
+# Flags (when running with --copy; default mode creates symlinks):
+#   P = Preserve if target already exists
+#   S = Sync / overwrite listed items
+#   O = Overwrite entire target item/directory
+#   L = Symlink-only (default behavior for all entries unless --copy is passed)
+
+# Core Compositor & Shell
+S|${HOME}/.config/umbriel|config.toml|umbriel
+P|${HOME}/.config/dashq|config.json|quickshell-git
+S|${HOME}/.config/dashq|layouts|quickshell-git
+
+# Terminal, Launcher & Notifications
+S|${HOME}/.config/foot|foot.ini osc-colors.sh|foot
+S|${HOME}/.config/fuzzel|fuzzel.ini|fuzzel
+
+# Matugen Dynamic Theming
+S|${HOME}/.config/matugen|config.toml templates|matugen
+
+# Wallpaper
+P|${HOME}/.config/waytrogen|config.json|waytrogen
+
+# GTK & Qt / Kvantum
+S|${HOME}/.config/gtk-3.0|gtk.css settings.ini|gtk3
+S|${HOME}/.config/gtk-4.0|gtk.css settings.ini|gtk4
+S|${HOME}/.config/qt5ct|qt5ct.conf|qt5ct
+S|${HOME}/.config/qt6ct|qt6ct.conf|qt6ct
+S|${HOME}/.config/Kvantum|kvantum.kvconfig|kvantum
+
+# CLI & Extra Themed Apps
+P|${HOME}/.config/btop|btop.conf|btop
+P|${HOME}/.config/cava|config|cava
+P|${HOME}/.config/nvim|init.lua|neovim
+P|${HOME}/.config/zed|settings.json|zed
+P|${HOME}/.config/Code/User|settings.json|code
+S|${HOME}/.config/spicetify/Themes/Matugen|user.css|spicetify-cli
+
+# User dinit services
+P|${HOME}/.config/dinit.d|boot boot.d|dinit
+
+# Local Scripts
+S|${HOME}/.local/bin|foot-apply-colors fuzzel-logout launcher matugen-apply mpris-ctl screen-record screenshot theme-ctl tmux-sessionizer toggle-night-mode|bash

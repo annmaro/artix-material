@@ -1,0 +1,10 @@
+{
+  "theme": {
+    "mode": "system",
+    "light": "Matugen Light",
+    "dark": "Matugen Dark"
+  },
+  "buffer_font_family": "JetBrainsMono Nerd Font",
+  "buffer_font_size": 15,
+  "ui_font_size": 15
+}

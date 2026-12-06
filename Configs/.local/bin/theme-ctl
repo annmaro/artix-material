@@ -1,0 +1,446 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Unified dynamic theme, mode, wallpaper, and bar-preset controller (HyDE-inspired, Matugen-backed)
+
+XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
+XDG_CACHE_HOME="${XDG_CACHE_HOME:-$HOME/.cache}"
+XDG_STATE_HOME="${XDG_STATE_HOME:-$HOME/.local/state}"
+
+STATE_DIR="${XDG_STATE_HOME}/artix"
+STATE_FILE="${STATE_DIR}/theme.env"
+CACHE_DIR="${XDG_CACHE_HOME}/artix/matugen"
+WALL_DIR_DEFAULT="${HOME}/Pictures/Wallpapers"
+
+# Locate static theme presets (repo Source/themes or installed ~/.local/share/artix/themes)
+SCRIPT_SELF="$(readlink -f "${BASH_SOURCE[0]}")"
+REPO_THEMES_DIR="$(cd "$(dirname "$SCRIPT_SELF")/../../.." 2>/dev/null && pwd)/Source/themes"
+THEMES_DIR="${ARTIX_THEMES_DIR:-}"
+if [[ -z "$THEMES_DIR" ]]; then
+    if [[ -d "$REPO_THEMES_DIR" ]]; then
+        THEMES_DIR="$REPO_THEMES_DIR"
+    elif [[ -d "${HOME}/.local/share/artix/themes" ]]; then
+        THEMES_DIR="${HOME}/.local/share/artix/themes"
+    else
+        THEMES_DIR="${HOME}/Projects/artix/Source/themes"
+    fi
+fi
+
+mkdir -p "$STATE_DIR" "$CACHE_DIR"
+
+THEME_MODE="auto"       # auto | dark | light | theme
+STATIC_THEME="catppuccin-mocha"
+LAST_WALLPAPER=""
+BAR_PRESET="default"
+
+load_state() {
+    if [[ -f "$STATE_FILE" ]]; then
+        # shellcheck source=/dev/null
+        source "$STATE_FILE"
+    fi
+}
+
+save_state() {
+    cat > "$STATE_FILE" <<EOF
+THEME_MODE=$(printf '%q' "$THEME_MODE")
+STATIC_THEME=$(printf '%q' "$STATIC_THEME")
+LAST_WALLPAPER=$(printf '%q' "$LAST_WALLPAPER")
+BAR_PRESET=$(printf '%q' "$BAR_PRESET")
+EOF
+}
+
+resolve_wallpaper() {
+    local cand="${1:-}"
+    if [[ -n "$cand" && -f "$cand" ]]; then
+        printf '%s\n' "$cand"
+        return 0
+    fi
+    if command -v awww >/dev/null 2>&1; then
+        cand="$(awww query 2>/dev/null | sed -n 's/.*currently displaying: image: //p' | head -n 1 || true)"
+        if [[ -n "$cand" && -f "$cand" ]]; then
+            printf '%s\n' "$cand"
+            return 0
+        fi
+    fi
+    if [[ -f "${XDG_CONFIG_HOME}/waytrogen/config.json" ]] && command -v jq >/dev/null 2>&1; then
+        cand="$(jq -r '.saved_wallpapers[0].path // empty' "${XDG_CONFIG_HOME}/waytrogen/config.json" || true)"
+        if [[ -n "$cand" && -f "$cand" ]]; then
+            printf '%s\n' "$cand"
+            return 0
+        fi
+    fi
+    if [[ -n "$LAST_WALLPAPER" && -f "$LAST_WALLPAPER" ]]; then
+        printf '%s\n' "$LAST_WALLPAPER"
+        return 0
+    fi
+    return 1
+}
+
+detect_wallpaper_mode() {
+    local img="$1"
+    if command -v magick >/dev/null 2>&1; then
+        local mean
+        mean="$(magick "$img"[0] -colorspace gray -format "%[fx:mean]" info: 2>/dev/null || echo "0.2")"
+        if awk -v m="$mean" 'BEGIN { exit !(m < 0.5) }'; then
+            echo "dark"
+        else
+            echo "light"
+        fi
+    else
+        echo "dark"
+    fi
+}
+
+sync_extra_apps() {
+    local effective_mode="$1"
+
+    mkdir -p \
+        "${XDG_CONFIG_HOME}/qt5ct/colors" "${XDG_CONFIG_HOME}/qt6ct/colors" \
+        "${XDG_CONFIG_HOME}/Kvantum/Matugen" "${XDG_CONFIG_HOME}/btop/themes" \
+        "${XDG_CONFIG_HOME}/nvim/lua" "${XDG_CONFIG_HOME}/zed/themes" \
+        "${XDG_CONFIG_HOME}/spicetify/Themes/Matugen" "${XDG_CONFIG_HOME}/vesktop/themes"
+
+    # 1. Foot initial color theme
+    local foot_ini="${XDG_CONFIG_HOME}/foot/foot.ini"
+    if [[ -f "$foot_ini" ]]; then
+        if grep -q '^initial-color-theme=' "$foot_ini"; then
+            sed -i "s/^initial-color-theme=.*/initial-color-theme=${effective_mode}/" "$foot_ini"
+        elif grep -q '^\[main\]' "$foot_ini"; then
+            sed -i "/^\[main\]/a initial-color-theme=${effective_mode}" "$foot_ini"
+        else
+            printf '\n[main]\ninitial-color-theme=%s\n' "$effective_mode" >> "$foot_ini"
+        fi
+    fi
+
+    # 2. GTK-3.0 & GTK-4.0 dark-mode preference
+    local prefer_dark=1
+    [[ "$effective_mode" == "light" ]] && prefer_dark=0
+    for gtk_ini in "${XDG_CONFIG_HOME}/gtk-3.0/settings.ini" "${XDG_CONFIG_HOME}/gtk-4.0/settings.ini"; do
+        if [[ -f "$gtk_ini" ]]; then
+            if grep -q '^gtk-application-prefer-dark-theme=' "$gtk_ini"; then
+                sed -i "s/^gtk-application-prefer-dark-theme=.*/gtk-application-prefer-dark-theme=${prefer_dark}/" "$gtk_ini"
+            else
+                printf 'gtk-application-prefer-dark-theme=%s\n' "$prefer_dark" >> "$gtk_ini"
+            fi
+        fi
+    done
+    if command -v gsettings >/dev/null 2>&1; then
+        if [[ "$effective_mode" == "light" ]]; then
+            gsettings set org.gnome.desktop.interface color-scheme 'prefer-light' >/dev/null 2>&1 || true
+        else
+            gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark' >/dev/null 2>&1 || true
+        fi
+    fi
+
+    # 3. qt5ct & qt6ct point to Matugen.conf
+    for qt in qt5ct qt6ct; do
+        local qconf="${XDG_CONFIG_HOME}/${qt}/${qt}.conf"
+        local qcol="${XDG_CONFIG_HOME}/${qt}/colors/Matugen.conf"
+        if [[ -f "$qconf" && -f "$qcol" ]]; then
+            sed -i "s|^color_scheme_path=.*|color_scheme_path=${qcol}|" "$qconf"
+        fi
+    done
+
+    # 4. Cava [color] block sync + live reload
+    local cava_ini="${CACHE_DIR}/cava-colors.ini"
+    local cava_cfg="${XDG_CONFIG_HOME}/cava/config"
+    if [[ -f "$cava_ini" && -f "$cava_cfg" ]]; then
+        python3 - "$cava_cfg" "$cava_ini" <<'PY'
+import sys, re
+cfg_path, col_path = sys.argv[1], sys.argv[2]
+cfg = open(cfg_path).read()
+col = open(col_path).read()
+m = re.search(r'\[color\][\s\S]*$', col)
+if m:
+    block = m.group(0).strip() + "\n"
+    if re.search(r'^\[color\]', cfg, re.M):
+        cfg = re.sub(r'\[color\][\s\S]*?(?=^\[|\Z)', block, cfg, flags=re.M)
+    else:
+        cfg = cfg.rstrip() + "\n\n" + block
+    open(cfg_path, "w").write(cfg)
+PY
+        pkill -USR1 -x cava >/dev/null 2>&1 || true
+    fi
+
+    # 5. Vesktop / Vencord / WebCord CSS sync
+    local vesktop_css="${XDG_CONFIG_HOME}/vesktop/themes/matugen.theme.css"
+    if [[ -f "$vesktop_css" ]]; then
+        for dir in \
+            "${XDG_CONFIG_HOME}/Vencord/themes" \
+            "${XDG_CONFIG_HOME}/vesktop/settings" \
+            "${XDG_CONFIG_HOME}/WebCord/Themes"; do
+            if [[ -d "$dir" ]]; then
+                cp -f "$vesktop_css" "${dir}/matugen.theme.css"
+            fi
+        done
+    fi
+
+    # 6. VS Code / Code - OSS / VSCodium colorCustomizations merge
+    local vscode_colors="${CACHE_DIR}/vscode-colors.json"
+    if [[ -f "$vscode_colors" ]]; then
+        for vdir in \
+            "${XDG_CONFIG_HOME}/Code/User" \
+            "${XDG_CONFIG_HOME}/Code - OSS/User" \
+            "${XDG_CONFIG_HOME}/VSCodium/User"; do
+            local vsettings="${vdir}/settings.json"
+            if [[ -f "$vsettings" ]]; then
+                python3 - "$vsettings" "$vscode_colors" <<'PY'
+import json, sys
+s_path, c_path = sys.argv[1], sys.argv[2]
+try:
+    s = json.load(open(s_path))
+except Exception:
+    s = {}
+c = json.load(open(c_path))
+s["workbench.colorCustomizations"] = c
+json.dump(s, open(s_path, "w"), indent=2)
+PY
+            fi
+        done
+    fi
+
+    # 7. Spicetify refresh (only if already configured)
+    if command -v spicetify >/dev/null 2>&1 && [[ -f "${XDG_CONFIG_HOME}/spicetify/config-xpui.ini" ]]; then
+        spicetify config current_theme Matugen >/dev/null 2>&1 || true
+        spicetify refresh >/dev/null 2>&1 || true
+    fi
+
+    # 8. Fnott restart to pick up fnott.ini
+    if pgrep -x fnott >/dev/null 2>&1; then
+        pkill -x fnott || true
+        for _ in $(seq 1 20); do
+            pgrep -x fnott >/dev/null 2>&1 || break
+            sleep 0.05
+        done
+        setsid -f fnott </dev/null >/dev/null 2>&1
+    fi
+}
+
+apply_theme() {
+    local wall_arg="${1:-}"
+    local effective_mode="dark"
+
+    if [[ "$THEME_MODE" == "theme" ]]; then
+        local tfile="${THEMES_DIR}/${STATIC_THEME}.json"
+        if [[ ! -f "$tfile" ]]; then
+            echo "theme-ctl: static theme not found: $tfile" >&2
+            exit 1
+        fi
+        local seed mode scheme
+        seed="$(jq -r '.seed' "$tfile")"
+        mode="$(jq -r '.mode // "dark"' "$tfile")"
+        scheme="$(jq -r '.scheme // "scheme-tonal-spot"' "$tfile")"
+        effective_mode="$mode"
+        matugen color hex "$seed" --mode "$mode" --type "$scheme" --continue-on-error
+    else
+        local wallpaper
+        wallpaper="$(resolve_wallpaper "$wall_arg")" || {
+            echo "theme-ctl: no valid wallpaper found" >&2
+            exit 1
+        }
+        LAST_WALLPAPER="$wallpaper"
+        if [[ "$THEME_MODE" == "auto" ]]; then
+            effective_mode="$(detect_wallpaper_mode "$wallpaper")"
+        else
+            effective_mode="$THEME_MODE"
+        fi
+        matugen image --source-color-index 0 --mode "$effective_mode" --continue-on-error "$wallpaper"
+    fi
+
+    sync_extra_apps "$effective_mode"
+    save_state
+}
+
+step_mode() {
+    local dir="${1:-next}"
+    local modes=("auto" "dark" "light" "theme")
+    local idx=0 i
+    for i in "${!modes[@]}"; do
+        if [[ "${modes[$i]}" == "$THEME_MODE" ]]; then
+            idx="$i"
+            break
+        fi
+    done
+    if [[ "$dir" == "prev" ]]; then
+        idx=$(((idx - 1 + ${#modes[@]}) % ${#modes[@]}))
+    else
+        idx=$(((idx + 1) % ${#modes[@]}))
+    fi
+    THEME_MODE="${modes[$idx]}"
+    apply_theme
+    command -v notify-send >/dev/null 2>&1 && notify-send -a "Theme" "Mode: ${THEME_MODE}"
+}
+
+pick_mode_menu() {
+    local sel
+    sel="$(printf "auto\ndark\nlight\ntheme" | fuzzel --dmenu --prompt="Theme Mode > " --lines=4)" || exit 0
+    THEME_MODE="$sel"
+    apply_theme
+}
+
+list_static_themes() {
+    find "$THEMES_DIR" -maxdepth 1 -name '*.json' -printf '%f\n' 2>/dev/null | sed 's/\.json$//' | sort
+}
+
+step_static_theme() {
+    local dir="${1:-next}"
+    mapfile -t themes < <(list_static_themes)
+    [[ ${#themes[@]} -eq 0 ]] && { echo "No static themes in $THEMES_DIR" >&2; exit 1; }
+    local idx=0 i
+    for i in "${!themes[@]}"; do
+        if [[ "${themes[$i]}" == "$STATIC_THEME" ]]; then
+            idx="$i"
+            break
+        fi
+    done
+    if [[ "$dir" == "prev" ]]; then
+        idx=$(((idx - 1 + ${#themes[@]}) % ${#themes[@]}))
+    else
+        idx=$(((idx + 1) % ${#themes[@]}))
+    fi
+    THEME_MODE="theme"
+    STATIC_THEME="${themes[$idx]}"
+    apply_theme
+    command -v notify-send >/dev/null 2>&1 && notify-send -a "Theme" "Static theme: ${STATIC_THEME}"
+}
+
+pick_static_theme_menu() {
+    local sel
+    sel="$(list_static_themes | fuzzel --dmenu --prompt="Static Theme > " --lines=6)" || exit 0
+    THEME_MODE="theme"
+    STATIC_THEME="$sel"
+    apply_theme
+}
+
+set_wallpaper() {
+    local target="$1"
+    if [[ ! -f "$target" ]]; then
+        echo "theme-ctl: wallpaper not found: $target" >&2
+        exit 1
+    fi
+    if command -v awww >/dev/null 2>&1; then
+        awww img "$target" --transition-type fade --transition-duration 2 >/dev/null 2>&1 || true
+    fi
+    [[ "$THEME_MODE" == "theme" ]] && THEME_MODE="auto"
+    apply_theme "$target"
+}
+
+step_wallpaper() {
+    local mode="${1:-next}"
+    local wdir="${WALLPAPER_DIR:-$WALL_DIR_DEFAULT}"
+    mapfile -t walls < <(find "$wdir" -type f \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.webp' \) 2>/dev/null | sort)
+    [[ ${#walls[@]} -eq 0 ]] && { echo "No wallpapers in $wdir" >&2; exit 1; }
+
+    if [[ "$mode" == "random" ]]; then
+        local ridx=$((RANDOM % ${#walls[@]}))
+        set_wallpaper "${walls[$ridx]}"
+        return 0
+    fi
+
+    local cur=""
+    cur="$(resolve_wallpaper "" || true)"
+    local idx=0 i
+    for i in "${!walls[@]}"; do
+        if [[ "${walls[$i]}" == "$cur" ]]; then
+            idx="$i"
+            break
+        fi
+    done
+    if [[ "$mode" == "prev" ]]; then
+        idx=$(((idx - 1 + ${#walls[@]}) % ${#walls[@]}))
+    else
+        idx=$(((idx + 1) % ${#walls[@]}))
+    fi
+    set_wallpaper "${walls[$idx]}"
+}
+
+list_bar_presets() {
+    local ldir="${XDG_CONFIG_HOME}/dashq/layouts"
+    if [[ -d "$ldir" ]]; then
+        find "$ldir" -maxdepth 1 -name '*.json' -printf '%f\n' | sed 's/\.json$//' | sort
+    fi
+}
+
+handle_bar() {
+    local sub="${1:-menu}"
+    case "$sub" in
+        next)
+            qs -c dashq ipc call bar nextPreset >/dev/null 2>&1 || true
+            ;;
+        prev)
+            qs -c dashq ipc call bar prevPreset >/dev/null 2>&1 || true
+            ;;
+        menu)
+            local sel
+            sel="$(list_bar_presets | fuzzel --dmenu --prompt="Bar Layout > " --lines=6)" || exit 0
+            BAR_PRESET="$sel"
+            save_state
+            qs -c dashq ipc call bar setPreset "$sel" >/dev/null 2>&1 || true
+            ;;
+        *)
+            BAR_PRESET="$sub"
+            save_state
+            qs -c dashq ipc call bar setPreset "$sub" >/dev/null 2>&1 || true
+            ;;
+    esac
+}
+
+load_state
+
+cmd="${1:-status}"
+shift || true
+
+case "$cmd" in
+    mode)
+        sub="${1:-next}"
+        case "$sub" in
+            auto|dark|light|theme) THEME_MODE="$sub"; apply_theme ;;
+            next|prev) step_mode "$sub" ;;
+            menu) pick_mode_menu ;;
+            *) echo "Usage: theme-ctl mode {auto|dark|light|theme|next|prev|menu}" >&2; exit 1 ;;
+        esac
+        ;;
+    theme)
+        sub="${1:-menu}"
+        case "$sub" in
+            next|prev) step_static_theme "$sub" ;;
+            menu) pick_static_theme_menu ;;
+            *) THEME_MODE="theme"; STATIC_THEME="$sub"; apply_theme ;;
+        esac
+        ;;
+    wallpaper)
+        sub="${1:-next}"
+        case "$sub" in
+            next|prev|random) step_wallpaper "$sub" ;;
+            menu) command -v waytrogen >/dev/null 2>&1 && exec waytrogen || step_wallpaper random ;;
+            *) set_wallpaper "$sub" ;;
+        esac
+        ;;
+    bar)
+        handle_bar "${1:-menu}"
+        ;;
+    reload|apply)
+        apply_theme "${1:-}"
+        ;;
+    status)
+        if [[ "${1:-}" == "--json" ]]; then
+            jq -n --arg mode "$THEME_MODE" --arg theme "$STATIC_THEME" --arg wall "$LAST_WALLPAPER" --arg bar "$BAR_PRESET" \
+                '{mode:$mode, theme:$theme, wallpaper:$wall, bar:$bar}'
+        else
+            printf 'Mode: %s\nStatic Theme: %s\nBar Preset: %s\nWallpaper: %s\n' \
+                "$THEME_MODE" "$STATIC_THEME" "$BAR_PRESET" "${LAST_WALLPAPER:-<none>}"
+        fi
+        ;;
+    *)
+        cat <<EOF
+Usage: theme-ctl <command> [args]
+  mode {auto|dark|light|theme|next|prev|menu}
+  theme {<name>|next|prev|menu}
+  wallpaper {<path>|next|prev|random|menu}
+  bar {<preset>|next|prev|menu}
+  reload [<wallpaper_path>]
+  status [--json]
+EOF
+        exit 1
+        ;;
+esac

@@ -1,0 +1,81 @@
+[config]
+reload_apps = true
+set_wallpaper = false
+
+[templates.quickshell]
+input_path = "~/.config/matugen/templates/MatugenColors.qml"
+output_path = "~/.config/quickshell/MatugenColors.qml"
+
+[templates.umbriel]
+input_path = "~/.config/matugen/templates/umbriel-colors.toml"
+output_path = "~/.config/umbriel/colors.toml"
+post_hook = "umbriel msg config-reload >/dev/null 2>&1 || true"
+
+[templates.foot]
+input_path = "~/.config/matugen/templates/foot-colors.ini"
+output_path = "~/.config/foot/colors.ini"
+
+[templates.foot_osc]
+input_path = "~/.config/matugen/templates/foot-osc.env"
+output_path = "~/.config/foot/osc-colors.env"
+post_hook = "~/.local/bin/foot-apply-colors"
+
+[templates.fuzzel]
+input_path = "~/.config/matugen/templates/fuzzel-colors.ini"
+output_path = "~/.config/fuzzel/colors.ini"
+
+[templates.fnott]
+input_path = "~/.config/matugen/templates/fnott.ini"
+output_path = "~/.config/fnott/fnott.ini"
+
+[templates.gtk3]
+input_path = "~/.config/matugen/templates/gtk-colors.css"
+output_path = "~/.config/gtk-3.0/colors.css"
+
+[templates.gtk4]
+input_path = "~/.config/matugen/templates/gtk-colors.css"
+output_path = "~/.config/gtk-4.0/colors.css"
+
+[templates.btop]
+input_path = "~/.config/matugen/templates/btop.theme"
+output_path = "~/.config/btop/themes/matugen.theme"
+
+[templates.qt5ct]
+input_path = "~/.config/matugen/templates/qtct-colors.conf"
+output_path = "~/.config/qt5ct/colors/Matugen.conf"
+
+[templates.qt6ct]
+input_path = "~/.config/matugen/templates/qtct-colors.conf"
+output_path = "~/.config/qt6ct/colors/Matugen.conf"
+
+[templates.kvantum_cfg]
+input_path = "~/.config/matugen/templates/kvantum.kvconfig"
+output_path = "~/.config/Kvantum/Matugen/Matugen.kvconfig"
+
+[templates.kvantum_svg]
+input_path = "~/.config/matugen/templates/kvantum.svg"
+output_path = "~/.config/Kvantum/Matugen/Matugen.svg"
+
+[templates.nvim]
+input_path = "~/.config/matugen/templates/nvim-matugen.lua"
+output_path = "~/.config/nvim/lua/matugen_theme.lua"
+
+[templates.cava]
+input_path = "~/.config/matugen/templates/cava-colors.ini"
+output_path = "~/.cache/artix/matugen/cava-colors.ini"
+
+[templates.vesktop]
+input_path = "~/.config/matugen/templates/vesktop.css"
+output_path = "~/.config/vesktop/themes/matugen.theme.css"
+
+[templates.spicetify]
+input_path = "~/.config/matugen/templates/spicetify.ini"
+output_path = "~/.config/spicetify/Themes/Matugen/color.ini"
+
+[templates.zed]
+input_path = "~/.config/matugen/templates/zed-theme.json"
+output_path = "~/.config/zed/themes/matugen.json"
+
+[templates.vscode]
+input_path = "~/.config/matugen/templates/vscode-colors.json"
+output_path = "~/.cache/artix/matugen/vscode-colors.json"

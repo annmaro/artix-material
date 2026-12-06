@@ -1,0 +1,18 @@
+# Extra & Themed Applications
+# Format: package_name (AUR packages require paru or yay)
+
+qt5ct
+qt6ct
+kvantum
+cava
+tmux
+fzf
+yazi
+firefox
+keepassxc
+zed
+code
+vesktop
+spicetify-cli
+breeze-icons
+papirus-icon-theme

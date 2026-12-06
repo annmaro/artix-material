@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Toggle region/screen recording using wf-recorder + slurp
+if pgrep -x wf-recorder >/dev/null 2>&1; then
+    pkill -SIGINT -x wf-recorder
+    command -v notify-send >/dev/null 2>&1 && notify-send -a "Recording" "Screen recording saved"
+    exit 0
+fi
+
+if ! command -v wf-recorder >/dev/null 2>&1; then
+    command -v notify-send >/dev/null 2>&1 && notify-send -a "Recording" "wf-recorder is not installed"
+    exit 1
+fi
+
+out_dir="${HOME}/Videos/Recordings"
+mkdir -p "$out_dir"
+out_file="${out_dir}/rec-$(date +%Y%m%d-%H%M%S).mp4"
+
+case "${1:-full}" in
+    r|region)
+        geom="$(slurp -b 00000000 -c d8a657ff)" || exit 0
+        wf-recorder -g "$geom" -f "$out_file" &
+        ;;
+    m|monitor|full|*)
+        wf-recorder -f "$out_file" &
+        ;;
+esac
+
+command -v notify-send >/dev/null 2>&1 && notify-send -a "Recording" "Recording started: $(basename "$out_file")"

@@ -1,0 +1,24 @@
+{
+  "editor.fontFamily": "JetBrainsMono Nerd Font, monospace",
+  "editor.fontSize": 14,
+  "window.titleBarStyle": "custom",
+  "workbench.colorTheme": "Default Dark Modern",
+  "workbench.colorCustomizations": {
+    "editor.background": "#141318",
+    "editor.foreground": "#e5e1e9",
+    "sideBar.background": "#1c1b20",
+    "sideBar.foreground": "#e5e1e9",
+    "activityBar.background": "#0e0d13",
+    "activityBar.foreground": "#c8bfff",
+    "titleBar.activeBackground": "#0e0d13",
+    "titleBar.activeForeground": "#e5e1e9",
+    "statusBar.background": "#201f25",
+    "statusBar.foreground": "#e5e1e9",
+    "tab.activeBackground": "#141318",
+    "tab.inactiveBackground": "#1c1b20",
+    "panel.background": "#1c1b20",
+    "focusBorder": "#c8bfff",
+    "button.background": "#c8bfff",
+    "button.foreground": "#30285f"
+  }
+}

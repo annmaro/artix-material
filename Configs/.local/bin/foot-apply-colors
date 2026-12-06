@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+osc_script="$HOME/.config/foot/osc-colors.sh"
+[ -r "$osc_script" ] || exit 0
+
+seq=$(sh "$osc_script")
+
+# Find PTYs belonging to foot / footclient processes so we don't touch unrelated terminals.
+mapfile -t foot_ttys < <(python3 -c '
+import os
+
+procs = {}
+for entry in os.scandir("/proc"):
+    if not entry.name.isdigit():
+        continue
+    pid = int(entry.name)
+    try:
+        with open(f"/proc/{pid}/stat", "r") as f:
+            stat = f.read()
+        rparen = stat.rfind(")")
+        comm = stat[stat.find("(") + 1:rparen]
+        rest = stat[rparen + 2:].split()
+        ppid = int(rest[1])
+        tty_nr = int(rest[4])
+        procs[pid] = (ppid, comm, tty_nr)
+    except OSError:
+        pass
+
+def has_foot_ancestor(pid):
+    seen = set()
+    cur = pid
+    while cur in procs and cur not in seen:
+        seen.add(cur)
+        ppid, comm, _ = procs[cur]
+        if comm == "foot":
+            return True
+        cur = ppid
+    return False
+
+ttys = set()
+for pid, (_, _, tty_nr) in procs.items():
+    if tty_nr <= 0:
+        continue
+    major = (tty_nr >> 8) & 0xff
+    minor = (tty_nr & 0xff) | ((tty_nr >> 12) & 0xfff00)
+    if 136 <= major <= 143 and has_foot_ancestor(pid):
+        ttys.add(f"/dev/pts/{minor}")
+
+for tty in sorted(ttys):
+    print(tty)
+')
+
+for tty in "${foot_ttys[@]}"; do
+  [ -c "$tty" ] && [ -O "$tty" ] && [ -w "$tty" ] || continue
+  printf '%s' "$seq" > "$tty" 2>/dev/null || true
+done

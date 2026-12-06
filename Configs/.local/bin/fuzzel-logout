@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if pgrep -x fuzzel >/dev/null 2>&1; then
+  pkill -x fuzzel
+  exit 0
+fi
+
+choice=$(printf "Lock\nLogout\nSuspend\nReboot\nShutdown" | fuzzel --dmenu --prompt="Power > " --lines=5) || exit 0
+
+case "$choice" in
+  Lock)
+    exec dashq-lock
+    ;;
+  Logout)
+    exec umbriel msg session-quit skip-confirmation
+    ;;
+  Suspend)
+    exec loginctl suspend
+    ;;
+  Reboot)
+    exec loginctl reboot
+    ;;
+  Shutdown)
+    exec loginctl poweroff
+    ;;
+esac

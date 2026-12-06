@@ -1,0 +1,11 @@
+/* Matugen dynamic colors theme for Spicetify */
+:root {
+  --spice-main: var(--spice-main, #141318);
+  --spice-sidebar: var(--spice-sidebar, #1c1b20);
+  --spice-player: var(--spice-player, #1c1b20);
+  --spice-card: var(--spice-card, #2b292f);
+  --spice-text: var(--spice-text, #e5e1e9);
+  --spice-subtext: var(--spice-subtext, #c9c5d0);
+  --spice-button: var(--spice-button, #c8bfff);
+  --spice-button-active: var(--spice-button-active, #c8bfff);
+}

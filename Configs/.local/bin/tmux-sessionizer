@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Lightweight tmux sessionizer using fzf over common project dirs
+if [[ $# -eq 1 ]]; then
+    selected="$1"
+else
+    selected=$(find "$HOME/Projects" "$HOME/dashq" "$HOME/.config" -mindepth 1 -maxdepth 2 -type d 2>/dev/null | fzf --prompt="Session > ") || exit 0
+fi
+
+[[ -z "${selected:-}" ]] && exit 0
+name="$(basename "$selected" | tr '. ' '__')"
+
+if ! tmux has-session -t="$name" 2>/dev/null; then
+    tmux new-session -ds "$name" -c "$selected"
+fi
+
+if [[ -n "${TMUX:-}" ]]; then
+    exec tmux switch-client -t "$name"
+else
+    exec tmux attach-session -t "$name"
+fi

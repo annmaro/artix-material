@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+mode="${1:-apps}"
+case "$mode" in
+    games)
+        if command -v fuzzel >/dev/null 2>&1; then
+            choice=$(printf "Steam\nHeroic\nLutris\n" | fuzzel --dmenu --prompt="Games > " --lines=3) || exit 0
+            case "$choice" in
+                Steam) exec steam ;;
+                Heroic) exec heroic ;;
+                Lutris) exec lutris ;;
+            esac
+        fi
+        ;;
+    apps|*)
+        exec fuzzel
+        ;;
+esac

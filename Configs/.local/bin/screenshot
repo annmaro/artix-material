@@ -1,0 +1,13 @@
+#!/bin/sh
+mkdir -p ~/Pictures/Screenshots
+OUTPUT="$HOME/Pictures/Screenshots/satty-$(date +%Y%m%d-%H%M%S).png"
+
+case "$1" in
+  region)
+    grim -g "$(slurp -d)" -t ppm - | satty -f - --copy-command wl-copy --output-filename "$OUTPUT"
+    ;;
+  full)
+    grim -t ppm - | satty -f - --copy-command wl-copy --output-filename "$OUTPUT"
+    ;;
+esac
+

@@ -1,0 +1,334 @@
+# Umbriel configuration (Merged with Oxbow/DashQ workflow + Niri keybinds/layout/blur)
+# Save to ~/.config/umbriel/config.toml
+# Validate edits with: umbriel config validate
+
+[include]
+files = []
+
+[include.optional]
+files = ["colors.toml"]
+
+# ==============================================================================
+# General & Autostart
+# ==============================================================================
+[general]
+autostart = [
+    "foot --server",
+    "awww-daemon",
+    "fnott",
+    "dashq-notify-logger",
+    "qs -c dashq"
+]
+
+# ==============================================================================
+# Outputs
+# ==============================================================================
+[output.Virtual-1]
+mode = "1920x1080"
+
+# ==============================================================================
+# Appearance, Blur & Input
+# ==============================================================================
+[appearance]
+border_width = 1
+corner_radius = 12
+
+[appearance.blur]
+radius = 3
+passes = 3
+noise = 0.0
+saturation = 1.0
+
+[colors.border]
+unfocused = "#00000000"
+
+[input.keyboard]
+numlock_toggle = true
+
+[input.cursor]
+hardware_cursor = false
+
+# ==============================================================================
+# Layout
+# ==============================================================================
+[layout]
+mode = "scrolling"
+gap = 8
+extent_presets = [0.33333, 0.5, 0.66667]
+
+[layout.scrolling]
+default_extent_fraction = 0.5
+center_focused = "never"
+
+# ==============================================================================
+# Scratchpads
+# ==============================================================================
+[[scratchpad]]
+name = "nvim-scratchpad"
+spawn_when_empty = "footclient -a nvim-scratchpad -e nvim"
+hide_when_empty = true
+proportional_size = true
+
+# ==============================================================================
+# Window Rules
+# ==============================================================================
+[[window_rule]]
+blur = true
+
+# App Opacity, Blur & Maximize/Floating Rules (from Niri settings.nix)
+[[window_rule]]
+match.app_id = "^(firefox|floorp|vivaldi-stable|brave-.*|vlc|easyeffects|gapless)$"
+default_maximize = true
+opacity = 1.0
+
+[[window_rule]]
+match.app_id = "^(footclient|foot|yazi|com\\.mitchellh\\.ghostty|Alacritty|org\\.wezfurlong\\.wezterm)$"
+opacity = 0.80
+blur = true
+blur_optimized = false
+
+[[window_rule]]
+match.app_id = "^(gnome-disks|org\\.gnome\\.Nautilus|pcmanfm|file-roller|steamwebhelper|spotify|com\\.github\\.th_ch\\.youtube_music)$"
+opacity = 0.70
+blur = true
+blur_optimized = false
+
+[[window_rule]]
+match.app_id = "^(Emacs|proton\\.vpn\\.app\\.gtk|heroic|lutris|discord|webcord|vesktop|nvim|nvim-wrapper|antigravity|dev\\.zed\\.Zed|code|thunar)$"
+opacity = 0.85
+blur = true
+blur_optimized = false
+
+[[window_rule]]
+match.app_id = "^(mpv|io\\.github\\.celluloid_player\\.Celluloid)$"
+default_maximize = true
+
+[[window_rule]]
+match.app_id = "^(tmux-sessionizer|pavucontrol|blueman-manager|nm-applet|nm-connection-editor|nwg-look|qt5ct|qt6ct|yad|app\\.drey\\.Warp|net\\.davidotek\\.pupgui2|Signal|io\\.gitlab\\.theevilskeleton\\.Upscaler|eog)$"
+default_floating = true
+
+# Custom Scratchpad & Satty Rules (from Oxbow)
+[[window_rule]]
+match.app_id = "^nvim-scratchpad$"
+default_floating = true
+default_floating_size_px = { width = 1200, height = 800 }
+default_scratchpad = "nvim-scratchpad"
+
+[[window_rule]]
+match.app_id = "^com\\.gabm\\.satty$"
+default_floating = true
+default_floating_size_px = { width = 1280, height = 800 }
+
+# Umbriel Built-in Portal, Share Picker & PiP Rules
+[[window_rule]]
+match.app_id = "^dev\\.noctalia\\.Noctalia$"
+default_floating = true
+default_floating_size_px = { width = 1020, height = 900 }
+
+[[window_rule]]
+match.app_id = "^dev\\.noctalia\\.UmbrielSharePicker$"
+default_floating = true
+default_floating_size_px = { width = 800, height = 600 }
+
+[[window_rule]]
+match.title = "^(Picture-in-Picture|Picture in picture)$"
+default_floating = true
+default_maximize = false
+default_position = { x = 20, y = 20, anchor = "bottom_right" }
+
+[[window_rule]]
+match.title = "^notificationtoasts_.+_desktop"
+default_position = { x = 0, y = 0, anchor = "bottom_right" }
+default_focused = false
+default_pinned = true
+
+# ==============================================================================
+# Layer Rules
+# ==============================================================================
+[[layer_rule]]
+match.namespace = "^noctalia-(bar-[^\"]+|notification|dock|panel|attached-panel|osd|desktop-widget-[^\"]*)$"
+blur = true
+blur_ignore_alpha = 0.4
+blur_popups = true
+
+[[layer_rule]]
+match.namespace = "^noctalia-(notification|dock|panel|attached-panel|osd)$"
+blur_optimized = false
+
+# ==============================================================================
+# Overview & Hot Corners
+# ==============================================================================
+[hot_corners.top_left]
+enabled = true
+delay_ms = 500
+action = "overview-open"
+
+# ==============================================================================
+# Keybinds
+# ==============================================================================
+[keybinds]
+
+# --- Core Applications & Launchers ---
+"Mod+Return" = { action = "spawn thunar", repeat = false }
+"Mod+T" = { action = "spawn footclient", repeat = false }
+"Ctrl+T" = { action = "spawn footclient -a tmux-sessionizer -e tmux-sessionizer", repeat = false }
+"Mod+Space" = { action = "spawn sh -c 'pkill -x fuzzel || fuzzel'", repeat = false }
+"Mod+Shift+E" = { action = "spawn sh -c 'pkill -x fuzzel || fuzzel-logout'", repeat = false }
+"Mod+D" = { action = "spawn thunar", repeat = false }
+"Mod+Alt+E" = { action = "spawn thunar", repeat = false }
+"Mod+Shift+T" = { action = "spawn sh -c 'thunar -q && thunar --daemon'", repeat = false }
+"Mod+F" = { action = "spawn firefox", repeat = false }
+"Mod+Ctrl+T" = { action = "spawn tor-browser", repeat = false }
+"Mod+C" = { action = "spawn footclient -e nvim", repeat = false }
+"Mod+Shift+C" = { action = "spawn zeditor", repeat = false }
+"Mod+A" = { action = "spawn antigravity", repeat = false }
+"Mod+Ctrl+A" = { action = "spawn antigravity-ide", repeat = false }
+"Mod+G" = { action = "spawn launcher games", repeat = false }
+"Mod+P" = { action = "spawn keepassxc", repeat = false }
+"Mod+Shift+S" = { action = "spawn spotify", repeat = false }
+"Mod+Shift+Y" = { action = "spawn youtube-music", repeat = false }
+"Mod+Shift+B" = { action = "spawn footclient -e btop", repeat = false }
+"Ctrl+Alt+Delete" = { action = "spawn footclient -e btop", repeat = false }
+"Mod+Ctrl+C" = { action = "spawn hyprpicker --autocopy --format=hex", repeat = false }
+"Mod+W" = { action = "spawn sh -c 'pkill -x waytrogen || waytrogen'", repeat = false }
+"Mod+Shift+W" = { action = "spawn theme-ctl wallpaper next", repeat = false }
+"Mod+Ctrl+Shift+T" = { action = "spawn theme-ctl mode next", repeat = false }
+"Mod+Alt+B" = { action = "spawn theme-ctl bar next", repeat = false }
+"Mod+Alt+K" = { action = "cheatsheet-toggle", repeat = false }
+
+# --- DashQ IPC, Lockscreen, Night Mode & Session/Reload ---
+"Alt+S" = { action = "spawn sh -c 'qs kill -c dashq >/dev/null 2>&1 || true; sleep 0.15; exec qs -c dashq -d'", repeat = false }
+"Mod+Shift+Q" = { action = "spawn sh -c 'qs kill -c dashq >/dev/null 2>&1 || true; sleep 0.15; exec qs -c dashq -d'", repeat = false }
+"Mod+Alt+W" = { action = "spawn qs -c dashq ipc call popup toggle weather", repeat = false }
+"Mod+Alt+C" = { action = "spawn qs -c dashq ipc call popup toggle clock", repeat = false }
+"Mod+Alt+M" = { action = "spawn qs -c dashq ipc call popup toggle music", repeat = false }
+"Mod+Alt+D" = { action = "spawn qs -c dashq ipc call popup toggle controlcenter", repeat = false }
+"Mod+Alt+L" = { action = "spawn sh -c 'PATH=\"$HOME/.local/bin:$PATH\" exec dashq-lock'", allow_when_locked = true, repeat = false }
+"Mod+Ctrl+L" = { action = "spawn sh -c 'PATH=\"$HOME/.local/bin:$PATH\" exec dashq-lock'", allow_when_locked = true, repeat = false }
+"Mod+F9" = { action = "spawn toggle-night-mode", repeat = false }
+"Mod+F10" = { action = "spawn sh -c 'pkill -9 wlsunset || killall -9 wlsunset'", repeat = false }
+"Mod+Ctrl+R" = { action = "config-reload", repeat = false }
+"Mod+Delete" = { action = "session-quit", repeat = false }
+"Mod+Shift+Escape" = { action = "shortcuts-inhibit-toggle", allow_when_inhibited = true, repeat = false }
+
+# --- Overview & Window Switcher ---
+"Mod+O" = { action = "overview-toggle", repeat = false }
+"Mod+Shift+O" = { action = "overview-toggle spread", repeat = false }
+"Alt+grave" = "window-focus-next"
+"Alt+Shift+grave" = "window-focus-previous"
+
+# --- Layouts & Scroller Controls ---
+"Mod+N" = { action = "workspace-set-layout toggle", repeat = false }
+"Mod+S" = { action = "workspace-set-layout scrolling", repeat = false }
+"Mod+Alt+T" = { action = "workspace-set-layout dwindle", repeat = false }
+"Mod+M" = { action = "window-toggle-maximize-to-edges", repeat = false }
+"Mod+Shift+N" = { action = "window-toggle-maximize", repeat = false }
+"Alt+Return" = { action = "window-toggle-fullscreen", repeat = false }
+"Mod+Shift+V" = { action = "window-toggle-floating", repeat = false }
+"Mod+Shift+P" = { action = "window-toggle-pinned", repeat = false }
+
+# Scroller column consume/release/move & widths
+"Mod+Ctrl+Alt+H" = "window-consume-left"
+"Mod+Ctrl+Alt+L" = "window-consume-right"
+"Mod+Ctrl+Alt+K" = "window-move-up"
+"Mod+Ctrl+Alt+J" = "window-move-down"
+
+"Mod+Alt+1" = "window-set-primary-extent 0.333"
+"Mod+Alt+2" = "window-set-primary-extent 0.5"
+"Mod+Alt+3" = "window-set-primary-extent 1.0"
+"Mod+R" = "window-cycle-primary-extent"
+"Mod+Shift+M" = "window-cycle-primary-extent"
+"Mod+Minus" = "window-modify-primary-extent -0.10"
+"Mod+Equal" = "window-modify-primary-extent +0.10"
+"Mod+Shift+Minus" = "window-modify-secondary-extent -0.10"
+"Mod+Shift+Equal" = "window-modify-secondary-extent +0.10"
+
+# --- Window Focus, Movement & Scratchpad ---
+"Alt+F4" = { action = "window-close", repeat = false }
+"Ctrl+Q" = { action = "window-close", repeat = false }
+"Mod+Q" = { action = "window-close", repeat = false }
+"Mod+Tab" = { action = "scratchpad-toggle nvim-scratchpad", repeat = false }
+"Mod+Shift+Space" = { action = "window-move-to-scratchpad nvim-scratchpad", repeat = false }
+
+"Mod+Left" = "window-focus-left"
+"Mod+Right" = "window-focus-right"
+"Mod+Up" = "window-focus-or-workspace-up"
+"Mod+Down" = "window-focus-or-workspace-down"
+"Mod+H" = "window-focus-left"
+"Mod+L" = "window-focus-right"
+"Mod+K" = "window-focus-up"
+"Mod+J" = "window-focus-down"
+
+"Mod+Ctrl+Left" = "column-move-left"
+"Mod+Ctrl+Right" = "column-move-right"
+"Mod+Shift+H" = "column-move-left"
+"Mod+Shift+L" = "column-move-right"
+"Mod+Shift+K" = "window-move-up"
+"Mod+Shift+J" = "window-move-down"
+
+# Resize Windows (Mod + Alt + Arrows)
+"Mod+Alt+Left" = "window-modify-primary-extent -0.05"
+"Mod+Alt+Right" = "window-modify-primary-extent +0.05"
+"Mod+Alt+Up" = "window-modify-secondary-extent -0.05"
+"Mod+Alt+Down" = "window-modify-secondary-extent +0.05"
+
+# --- Workspaces (Tags 1-9 & Navigation) ---
+"Mod+bracketleft" = "workspace-previous"
+"Mod+bracketright" = "workspace-next"
+"Mod+WheelUp" = "workspace-previous"
+"Mod+WheelDown" = "workspace-next"
+"Mod+Ctrl+Up" = "workspace-move-up"
+"Mod+Ctrl+Down" = "workspace-move-down"
+
+"Mod+Ctrl+K" = "column-move-to-workspace-previous"
+"Mod+Ctrl+J" = "column-move-to-workspace-next"
+"Mod+Shift+bracketleft" = "window-move-to-workspace-previous"
+"Mod+Shift+bracketright" = "window-move-to-workspace-next"
+"Mod+Shift+Left" = "window-move-to-workspace-previous"
+"Mod+Shift+Right" = "window-move-to-workspace-next"
+"Mod+Shift+Up" = "window-move-to-workspace-previous"
+"Mod+Shift+Down" = "window-move-to-workspace-next"
+
+"Mod+1" = "workspace-switch 1"
+"Mod+2" = "workspace-switch 2"
+"Mod+3" = "workspace-switch 3"
+"Mod+4" = "workspace-switch 4"
+"Mod+5" = "workspace-switch 5"
+"Mod+6" = "workspace-switch 6"
+"Mod+7" = "workspace-switch 7"
+"Mod+8" = "workspace-switch 8"
+"Mod+9" = "workspace-switch 9"
+
+"Mod+Shift+1" = "window-move-to-workspace 1"
+"Mod+Shift+2" = "window-move-to-workspace 2"
+"Mod+Shift+3" = "window-move-to-workspace 3"
+"Mod+Shift+4" = "window-move-to-workspace 4"
+"Mod+Shift+5" = "window-move-to-workspace 5"
+"Mod+Shift+6" = "window-move-to-workspace 6"
+"Mod+Shift+7" = "window-move-to-workspace 7"
+"Mod+Shift+8" = "window-move-to-workspace 8"
+"Mod+Shift+9" = "window-move-to-workspace 9"
+
+# --- Screenshots, Notifications & Recording ---
+"Mod+Ctrl+P" = { action = "spawn sh -c 'mkdir -p ~/Pictures/Screenshots && grim -g \"$(slurp -b 00000000 -c d8a657ff)\" -t ppm - | satty -f - --copy-command wl-copy --output-filename ~/Pictures/Screenshots/satty-$(date +%Y%m%d-%H%M%S).png'", repeat = false }
+"Mod+Print" = { action = "spawn sh -c 'mkdir -p ~/Pictures/Screenshots && grim -t ppm - | satty -f - --copy-command wl-copy --output-filename ~/Pictures/Screenshots/satty-$(date +%Y%m%d-%H%M%S).png'", repeat = false }
+"Print" = { action = "spawn sh -c 'grim -g \"$(slurp -b 00000000 -c d8a657ff)\" - | wl-copy'", repeat = false }
+
+"Mod+BackSpace" = { action = "spawn fnottctl dismiss", repeat = false }
+"Mod+Shift+BackSpace" = { action = "spawn fnottctl dismiss all", repeat = false }
+"Mod+Alt+N" = { action = "spawn fnottctl actions", repeat = false }
+"Mod+Shift+R" = { action = "spawn screen-record m", repeat = false }
+"Mod+Escape" = { action = "spawn pkill -SIGINT -x wf-recorder", repeat = false }
+
+# --- Media & Hardware Keys ---
+"XF86AudioRaiseVolume" = { action = "spawn wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+", allow_when_locked = true }
+"XF86AudioLowerVolume" = { action = "spawn wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-", allow_when_locked = true }
+"XF86AudioMute" = { action = "spawn wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle", allow_when_locked = true, repeat = false }
+"XF86AudioMicMute" = { action = "spawn wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle", allow_when_locked = true, repeat = false }
+"XF86MonBrightnessUp" = { action = "spawn brightnessctl set +5%", allow_when_locked = true }
+"XF86MonBrightnessDown" = { action = "spawn brightnessctl set 5%-", allow_when_locked = true }
+"XF86AudioPlay" = { action = "spawn mpris-ctl play-pause", allow_when_locked = true, repeat = false }
+"XF86AudioPause" = { action = "spawn mpris-ctl play-pause", allow_when_locked = true, repeat = false }
+"XF86AudioNext" = { action = "spawn mpris-ctl next", allow_when_locked = true }
+"XF86AudioPrev" = { action = "spawn mpris-ctl previous", allow_when_locked = true }
+"XF86Sleep" = { action = "spawn loginctl suspend", repeat = false }
