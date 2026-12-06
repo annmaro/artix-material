@@ -70,21 +70,76 @@ theme-ctl status
 - **`theme`:** Applies a static palette preset from `Source/themes/`.
 - Updates `dashq` (`MatugenColors.qml`), `umbriel`, `foot` (live PTY OSC), `fuzzel`, `fnott`, `gtk-3.0`/`gtk-4.0`, `qt5ct`/`qt6ct`, `Kvantum`, `btop`, `cava`, `nvim`, `zed`, `Code`, `vesktop`, and `spicetify`.
 
-## Deployment
+## Installation
 
-Dry-run first (safe — prints actions without modifying `$HOME`):
+### 1. Prerequisites
 
-```bash
-./Scripts/install.sh --restore --test
-```
-
-Deploy symlinks into `$HOME`:
+On a fresh **Artix Linux (`dinit`)** system, install `git`, `base-devel`, and an AUR helper (`paru` or `yay`) so AUR packages in `Scripts/pkg_core.lst` and `Scripts/pkg_extra.lst` (such as `quickshell-git`, `umbriel`, `waytrogen`, `awww`, and `adw-gtk-theme`) can be installed:
 
 ```bash
-./Scripts/install.sh --restore
+sudo pacman -S --needed git base-devel
+# Also install paru or yay before running the full installer
 ```
 
-Use `./Scripts/restore_cfg.sh --copy` if you prefer HyDE-style copy-with-backup (`P`/`S`/`O` flags) instead of symlinks.
+### 2. Clone the Repository
+
+```bash
+git clone https://github.com/annmaro/artix-material.git ~/Projects/artix-material
+cd ~/Projects/artix-material
+```
+
+### 3. Dry-Run (Recommended First)
+
+Preview package detection, `dashq` setup, symlink targets, backups, and `dinit` service actions without making any changes:
+
+```bash
+./Scripts/install.sh --test
+```
+
+### 4. Run the Installer
+
+Run the full installation (installs packages, clones/links `~/dashq`, symlinks `Configs/` into `$HOME`, and enables user `dinit` services):
+
+```bash
+./Scripts/install.sh
+```
+
+Or run individual stages as needed:
+
+```bash
+./Scripts/install.sh --install    # -i: install packages from pkg_core.lst & pkg_extra.lst
+./Scripts/install.sh --dashq      # -q: clone/link ~/dashq -> ~/.config/quickshell/dashq
+./Scripts/install.sh --restore    # -r: symlink Configs/ into $HOME (backs up existing files)
+./Scripts/install.sh --services   # -s: enable user dinit services (dbus, pipewire, wireplumber)
+./Scripts/restore_cfg.sh --copy   # copy files with P/S/O flags instead of symlinking
+```
+
+> **Note:** Existing non-symlink files at target paths are backed up automatically under `~/.config/artix-backups/<timestamp>/`.
+
+### 5. Generate Initial Theme Files
+
+Generated Matugen files (`colors.toml`, `colors.ini`, `fnott.ini`, `MatugenColors.qml`, etc.) are excluded in `.gitignore`. Generate them once after restoring:
+
+```bash
+export PATH="$HOME/.local/bin:$PATH"
+
+# Apply a built-in static palette preset:
+theme-ctl theme catppuccin-mocha
+
+# Or generate colors from a wallpaper in ~/Pictures/Wallpapers:
+theme-ctl wallpaper random
+```
+
+### 6. Post-Install & Machine-Specific Notes
+
+- **PATH:** Ensure `~/.local/bin` is in your shell `PATH` so `theme-ctl`, `matugen-apply`, `mpris-ctl`, `fuzzel-logout`, and `dashq-*` helpers resolve from Umbriel and Quickshell.
+- **Qt theming:** Set `QT_QPA_PLATFORMTHEME=qt6ct` (or `qt5ct`) in your shell/session environment for `qt5ct`/`qt6ct` and `Kvantum` themes to apply.
+- **Waytrogen paths:** Update `executable_script` and `wallpaper_folder` in `Configs/.config/waytrogen/config.json` if your username is not `annmaro`.
+- **Display output & cursor:** Update `[output.Virtual-1]` and `hardware_cursor = false` in `Configs/.config/umbriel/config.toml` for bare-metal monitors, then validate:
+  ```bash
+  umbriel config validate
+  ```
+- **Third-party apps:** `spicetify` requires an initial `spicetify backup apply` once Spotify is installed; `vesktop` requires enabling `matugen.theme.css` in Vesktop/Vencord theme settings.
 
 ## License
 
