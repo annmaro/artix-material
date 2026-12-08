@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# MangoWM session autostart for Artix (dinit + turnstile)
+
+export PATH="${HOME}/.local/bin:${PATH}"
+
+# Propagate Wayland / compositor environment to D-Bus activation and user dinit
+if command -v dbus-update-activation-environment >/dev/null 2>&1; then
+  dbus-update-activation-environment --all >/dev/null 2>&1 || true
+fi
+
+if command -v dinitctl >/dev/null 2>&1 && [[ -n "${XDG_RUNTIME_DIR:-}" ]]; then
+  for var in DISPLAY WAYLAND_DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE XDG_SESSION_ID ELECTRON_OZONE_PLATFORM_HINT XCURSOR_THEME XCURSOR_SIZE MANGO_INSTANCE_SIGNATURE; do
+    if [[ -n "${!var:-}" ]]; then
+      dinitctl --user setenv "${var}=${!var}" >/dev/null 2>&1 || true
+    fi
+  done
+fi
+
+# Restore wallpaper & dynamic theme before launching themed services
+if command -v awww-daemon >/dev/null 2>&1 && ! pgrep -x awww-daemon >/dev/null 2>&1; then
+  setsid -f awww-daemon </dev/null >/dev/null 2>&1
+  sleep 0.3
+fi
+
+if [[ -x "${HOME}/.local/bin/theme-ctl" ]]; then
+  "${HOME}/.local/bin/theme-ctl" reload >/dev/null 2>&1 || true
+fi
+
+# Start foot server, notification daemon, and dashq bar/logger if not already running
+if command -v foot >/dev/null 2>&1 && ! pgrep -x foot >/dev/null 2>&1; then
+  setsid -f foot --server </dev/null >/dev/null 2>&1
+fi
+
+if command -v fnott >/dev/null 2>&1 && ! pgrep -x fnott >/dev/null 2>&1; then
+  setsid -f fnott </dev/null >/dev/null 2>&1
+fi
+
+if command -v qs >/dev/null 2>&1 && ! pgrep -f 'qs -c dashq' >/dev/null 2>&1; then
+  setsid -f qs -c dashq </dev/null >/dev/null 2>&1
+fi
+
+if command -v dashq-notify-logger >/dev/null 2>&1 && ! pgrep -f 'notify-logger\.sh' >/dev/null 2>&1; then
+  setsid -f dashq-notify-logger </dev/null >/dev/null 2>&1
+fi
+
+# Start clipboard watcher
+if command -v wl-paste >/dev/null 2>&1 && command -v cliphist >/dev/null 2>&1 && ! pgrep -f 'wl-paste --watch cliphist' >/dev/null 2>&1; then
+  setsid -f wl-paste --watch cliphist store </dev/null >/dev/null 2>&1
+fi
+
+# Subtle warm screen temperature default (Super+F9 toggles night mode)
+if command -v wlsunset >/dev/null 2>&1 && ! pgrep -x wlsunset >/dev/null 2>&1; then
+  setsid -f wlsunset -T 4001 -t 4000 </dev/null >/dev/null 2>&1
+fi

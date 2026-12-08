@@ -6,10 +6,10 @@ set_wallpaper = false
 input_path = "~/.config/matugen/templates/MatugenColors.qml"
 output_path = "~/.config/quickshell/MatugenColors.qml"
 
-[templates.umbriel]
-input_path = "~/.config/matugen/templates/umbriel-colors.toml"
-output_path = "~/.config/umbriel/colors.toml"
-post_hook = "umbriel msg config-reload >/dev/null 2>&1 || true"
+[templates.mango]
+input_path = "~/.config/matugen/templates/mango-colors.conf"
+output_path = "~/.config/mango/colors.conf"
+post_hook = "mmsg dispatch reload_config >/dev/null 2>&1 || true"
 
 [templates.foot]
 input_path = "~/.config/matugen/templates/foot-colors.ini"
@@ -40,6 +40,40 @@ output_path = "~/.config/gtk-4.0/colors.css"
 input_path = "~/.config/matugen/templates/btop.theme"
 output_path = "~/.config/btop/themes/matugen.theme"
 
+[templates.cava]
+input_path = "~/.config/matugen/templates/cava-colors.ini"
+output_path = "~/.cache/artix/matugen/cava-colors.ini"
+
+[templates.rovr]
+input_path = "~/.config/matugen/templates/rovr.tcss"
+output_path = "~/.config/rovr/themes/matugen.tcss"
+
+[templates.rovr_config]
+input_path = "~/.config/matugen/templates/rovr-config.toml"
+output_path = "~/.config/rovr/config.toml"
+
+[templates.fastfetch]
+input_path = "~/.config/matugen/templates/fastfetch.jsonc"
+output_path = "~/.config/fastfetch/config.jsonc"
+
+[templates.rmpc]
+input_path = "~/.config/matugen/templates/rmpc-theme.ron"
+output_path = "~/.config/rmpc/themes/current.ron"
+
+[templates.antigravity_settings]
+input_path = "~/.config/matugen/templates/antigravity-settings.json"
+output_path = "~/.cache/artix/matugen/antigravity-colors.json"
+
+[templates.nvim]
+input_path = "~/.config/matugen/templates/nvim-matugen.lua"
+output_path = "~/.config/nvim/lua/matugen_theme.lua"
+
+[templates.papirus]
+input_path = "~/.config/matugen/templates/papirus-colors.env"
+output_path = "~/.cache/artix/matugen/papirus-colors.env"
+post_hook = "~/.local/bin/papirus-apply-colors"
+
+# Deferred templates (uninstalled apps — uncomment when installed)
 [templates.qt5ct]
 input_path = "~/.config/matugen/templates/qtct-colors.conf"
 output_path = "~/.config/qt5ct/colors/Matugen.conf"
@@ -56,14 +90,6 @@ output_path = "~/.config/Kvantum/Matugen/Matugen.kvconfig"
 input_path = "~/.config/matugen/templates/kvantum.svg"
 output_path = "~/.config/Kvantum/Matugen/Matugen.svg"
 
-[templates.nvim]
-input_path = "~/.config/matugen/templates/nvim-matugen.lua"
-output_path = "~/.config/nvim/lua/matugen_theme.lua"
-
-[templates.cava]
-input_path = "~/.config/matugen/templates/cava-colors.ini"
-output_path = "~/.cache/artix/matugen/cava-colors.ini"
-
 [templates.vesktop]
 input_path = "~/.config/matugen/templates/vesktop.css"
 output_path = "~/.config/vesktop/themes/matugen.theme.css"
@@ -76,6 +102,6 @@ output_path = "~/.config/spicetify/Themes/Matugen/color.ini"
 input_path = "~/.config/matugen/templates/zed-theme.json"
 output_path = "~/.config/zed/themes/matugen.json"
 
-[templates.vscode]
-input_path = "~/.config/matugen/templates/vscode-colors.json"
-output_path = "~/.cache/artix/matugen/vscode-colors.json"
+# [templates.vscode]
+# input_path = "~/.config/matugen/templates/vscode-colors.json"
+# output_path = "~/.cache/artix/matugen/vscode-colors.json"

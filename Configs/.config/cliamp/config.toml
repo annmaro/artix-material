@@ -1,0 +1,10 @@
+theme = "default"
+
+[plugins]
+allowed_private_addresses = ["172.0.0.1:8081", "127.0.0.1:8081"]
+
+# Optional gpodder-sync / opodsync configuration (fill credentials locally if used)
+# [plugins.gpodder-sync]
+# server = "http://127.0.0.1:8081"
+# username = "annmaro"
+# password = ""

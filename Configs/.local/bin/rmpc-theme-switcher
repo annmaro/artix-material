@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ART_PATH="/tmp/rmpc_current_cover.jpg"
+XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
+XDG_CACHE_HOME="${XDG_CACHE_HOME:-$HOME/.cache}"
+RMPC_THEME_DIR="${XDG_CONFIG_HOME}/rmpc/themes"
+TMP_CFG="${XDG_CACHE_HOME}/artix/matugen/matugen-rmpc.toml"
+
+mkdir -p "$RMPC_THEME_DIR" "$(dirname "$TMP_CFG")"
+
+cat > "$TMP_CFG" <<EOF
+[config]
+reload_apps = false
+
+[templates.rmpc]
+input_path = "${XDG_CONFIG_HOME}/matugen/templates/rmpc-theme.ron"
+output_path = "${RMPC_THEME_DIR}/current.ron"
+EOF
+
+if ! rmpc albumart "$ART_PATH" 2>/dev/null && ! rmpc albumart --output "$ART_PATH" 2>/dev/null; then
+  exit 0
+fi
+[[ -f "$ART_PATH" ]] || exit 0
+
+matugen -c "$TMP_CFG" image "$ART_PATH" -m dark --source-color-index 0 >/dev/null 2>&1 || true

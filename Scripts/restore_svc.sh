@@ -10,7 +10,8 @@ if [[ "${1:-}" == "-t" || "${1:-}" == "--test" ]]; then
     DRY_RUN=1
 fi
 
-SERVICES=(dbus pipewire pipewire-pulse wireplumber)
+SYSTEM_USER_SERVICES=(dbus pipewire pipewire-pulse wireplumber)
+LOCAL_USER_SERVICES=(rmpd syncthing surge easyeffects)
 USER_DINIT_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/dinit.d"
 BOOT_D="${USER_DINIT_DIR}/boot.d"
 
@@ -19,7 +20,7 @@ if ! command -v dinitctl >/dev/null 2>&1; then
     exit 0
 fi
 
-for svc in "${SERVICES[@]}"; do
+for svc in "${SYSTEM_USER_SERVICES[@]}"; do
     src="/etc/dinit.d/user/${svc}"
     dst="${BOOT_D}/${svc}"
     if [[ ! -e "$src" ]]; then
@@ -31,6 +32,22 @@ for svc in "${SERVICES[@]}"; do
     else
         mkdir -p "$BOOT_D"
         ln -sfn "$src" "$dst"
+        print_log -sec "services" -stat "enabled" "$svc"
+    fi
+done
+
+for svc in "${LOCAL_USER_SERVICES[@]}"; do
+    unit="${USER_DINIT_DIR}/${svc}"
+    dst="${BOOT_D}/${svc}"
+    if [[ ! -e "$unit" ]]; then
+        print_log -sec "services" -stat "skip" "missing local user service: $unit"
+        continue
+    fi
+    if [[ "$DRY_RUN" -eq 1 ]]; then
+        print_log -sec "services" -stat "dry-run" "enable local user dinit service: $svc ($dst -> ../$svc)"
+    else
+        mkdir -p "$BOOT_D"
+        ln -sfn "../${svc}" "$dst"
         print_log -sec "services" -stat "enabled" "$svc"
     fi
 done

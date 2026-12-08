@@ -1,0 +1,20 @@
+[Default Applications]
+x-scheme-handler/http=firefox.desktop
+x-scheme-handler/https=firefox.desktop
+text/html=firefox.desktop
+application/xhtml+xml=firefox.desktop
+image/png=org.nomacs.ImageLounge.desktop;nomacs.desktop
+image/jpeg=org.nomacs.ImageLounge.desktop;nomacs.desktop
+image/gif=org.nomacs.ImageLounge.desktop;nomacs.desktop
+image/webp=org.nomacs.ImageLounge.desktop;nomacs.desktop
+image/bmp=org.nomacs.ImageLounge.desktop;nomacs.desktop
+image/tiff=org.nomacs.ImageLounge.desktop;nomacs.desktop
+video/mp4=mpv.desktop
+video/mkv=mpv.desktop
+video/x-matroska=mpv.desktop
+video/webm=mpv.desktop
+application/zip=org.gnome.FileRoller.desktop
+application/x-tar=org.gnome.FileRoller.desktop
+application/x-7z-compressed=org.gnome.FileRoller.desktop
+application/x-rar=org.gnome.FileRoller.desktop
+inode/directory=thunar.desktop

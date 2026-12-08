@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Launch MangoWM with Vulkan renderer when external HDR DP-1 monitor is attached
+
+export PATH="${HOME}/.local/bin:${PATH}"
+
+HDR_DISPLAY_CONNECTED=false
+for status_file in /sys/class/drm/card*-DP-1/status; do
+  if [[ -f "$status_file" ]] && [[ "$(cat "$status_file" 2>/dev/null)" == "connected" ]]; then
+    HDR_DISPLAY_CONNECTED=true
+    break
+  fi
+done
+
+if [[ "$HDR_DISPLAY_CONNECTED" == true ]]; then
+  export WLR_RENDERER=vulkan
+fi
+
+exec mango -c "${XDG_CONFIG_HOME:-$HOME/.config}/mango/config.toml"

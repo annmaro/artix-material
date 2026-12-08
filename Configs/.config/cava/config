@@ -1,10 +1,11 @@
 [general]
 framerate = 60
 bars = 0
+sensitivity = 100
 autosens = 1
 
 [input]
-method = pipewire
+method = pulse
 source = auto
 
 [output]
@@ -13,9 +14,9 @@ method = noncurses
 [color]
 gradient = 1
 gradient_count = 6
-gradient_color_1 = '#c8bfff'
-gradient_color_2 = '#c9c3dc'
-gradient_color_3 = '#ecb8ce'
-gradient_color_4 = '#c8bfff'
+gradient_color_1 = '#ffb3b1'
+gradient_color_2 = '#f5b9a4'
+gradient_color_3 = '#fdb886'
+gradient_color_4 = '#ffb3b1'
 gradient_color_5 = '#ffb4ab'
-gradient_color_6 = '#e5e1e9'
+gradient_color_6 = '#f8dcda'

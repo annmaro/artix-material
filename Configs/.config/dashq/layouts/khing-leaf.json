@@ -2,11 +2,15 @@
   "bar": {
     "style": "islands",
     "position": "top",
-    "height": 44,
+    "height": 40,
     "radius": 14,
     "buttonRadius": 8,
     "groupShape": "pill",
-    "margin": { "top": 6, "bottom": 0, "horizontal": 8 },
+    "margin": {
+      "top": 2,
+      "bottom": 0,
+      "horizontal": 6
+    },
     "groups": {
       "start": [
         {
@@ -25,7 +29,7 @@
           ]
         },
         {
-          "shape": "pill",
+          "shape": "pill-in",
           "widgets": [
             "widgets/ClockWidget.qml",
             "widgets/UpdatesWidget.qml",
@@ -35,8 +39,7 @@
         {
           "shape": "pill",
           "widgets": [
-            "widgets/NightModeWidget.qml",
-            "widgets/CaffeineWidget.qml"
+            "widgets/NightModeWidget.qml"
           ]
         }
       ],
@@ -45,14 +48,13 @@
           "shape": "leaf",
           "widgets": [
             "widgets/BrightnessWidget.qml",
+            "widgets/VolumeWidget.qml",
             "widgets/TrayWidget.qml",
             "widgets/NetworkWidget.qml",
-            "widgets/VolumeWidget.qml",
             "widgets/BatteryWidget.qml",
             "widgets/SysinfoWidget.qml",
             "widgets/NotificationsWidget.qml",
-            "widgets/ThemeWidget.qml",
-            "widgets/BarPresetWidget.qml"
+            "widgets/ControlCenterWidget.qml"
           ]
         }
       ]

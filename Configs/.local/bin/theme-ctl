@@ -22,16 +22,19 @@ if [[ -z "$THEMES_DIR" ]]; then
     elif [[ -d "${HOME}/.local/share/artix/themes" ]]; then
         THEMES_DIR="${HOME}/.local/share/artix/themes"
     else
-        THEMES_DIR="${HOME}/Projects/artix/Source/themes"
+        THEMES_DIR="${HOME}/Projects/artix-material/Source/themes"
     fi
 fi
 
 mkdir -p "$STATE_DIR" "$CACHE_DIR"
 
 THEME_MODE="auto"       # auto | dark | light | theme
+COLOR_PROFILE="default" # default | vibrant | pastel | mono | expressive | fidelity | neutral | rainbow | content
+CONTRAST="0.0"          # -1.0 .. 1.0
 STATIC_THEME="catppuccin-mocha"
 LAST_WALLPAPER=""
 BAR_PRESET="default"
+THUMB_CACHE="${XDG_CACHE_HOME}/artix/thumbnails"
 
 load_state() {
     if [[ -f "$STATE_FILE" ]]; then
@@ -43,10 +46,51 @@ load_state() {
 save_state() {
     cat > "$STATE_FILE" <<EOF
 THEME_MODE=$(printf '%q' "$THEME_MODE")
+COLOR_PROFILE=$(printf '%q' "$COLOR_PROFILE")
+CONTRAST=$(printf '%q' "$CONTRAST")
 STATIC_THEME=$(printf '%q' "$STATIC_THEME")
 LAST_WALLPAPER=$(printf '%q' "$LAST_WALLPAPER")
 BAR_PRESET=$(printf '%q' "$BAR_PRESET")
 EOF
+}
+
+profile_to_scheme() {
+    case "${1:-default}" in
+        default|tonal-spot|scheme-tonal-spot) echo "scheme-tonal-spot" ;;
+        vibrant|scheme-vibrant)               echo "scheme-vibrant" ;;
+        pastel|fruit-salad|scheme-fruit-salad) echo "scheme-fruit-salad" ;;
+        mono|monochrome|scheme-monochrome)    echo "scheme-monochrome" ;;
+        expressive|scheme-expressive)         echo "scheme-expressive" ;;
+        fidelity|scheme-fidelity)             echo "scheme-fidelity" ;;
+        neutral|scheme-neutral)               echo "scheme-neutral" ;;
+        rainbow|scheme-rainbow)               echo "scheme-rainbow" ;;
+        content|scheme-content)               echo "scheme-content" ;;
+        smart|scheme-smart)                   echo "scheme-smart" ;;
+        *)                                    echo "scheme-tonal-spot" ;;
+    esac
+}
+
+extract_image_source() {
+    local wall="$1"
+    case "${wall,,}" in
+        *.mp4|*.webm|*.mkv|*.mov)
+            mkdir -p "$THUMB_CACHE"
+            local base thumb
+            base="$(basename "$wall")"
+            thumb="${THUMB_CACHE}/${base}.png"
+            if [[ ! -f "$thumb" || "$wall" -nt "$thumb" ]]; then
+                if command -v ffmpegthumbnailer >/dev/null 2>&1; then
+                    ffmpegthumbnailer -i "$wall" -o "$thumb" -s 512 -q 8 >/dev/null 2>&1 || true
+                elif command -v ffmpeg >/dev/null 2>&1; then
+                    ffmpeg -y -ss 00:00:01 -i "$wall" -frames:v 1 "$thumb" -v error >/dev/null 2>&1 || true
+                fi
+            fi
+            [[ -f "$thumb" ]] && printf '%s\n' "$thumb" || return 1
+            ;;
+        *)
+            printf '%s\n' "$wall"
+            ;;
+    esac
 }
 
 resolve_wallpaper() {
@@ -62,16 +106,16 @@ resolve_wallpaper() {
             return 0
         fi
     fi
+    if [[ -n "$LAST_WALLPAPER" && -f "$LAST_WALLPAPER" ]]; then
+        printf '%s\n' "$LAST_WALLPAPER"
+        return 0
+    fi
     if [[ -f "${XDG_CONFIG_HOME}/waytrogen/config.json" ]] && command -v jq >/dev/null 2>&1; then
         cand="$(jq -r '.saved_wallpapers[0].path // empty' "${XDG_CONFIG_HOME}/waytrogen/config.json" || true)"
         if [[ -n "$cand" && -f "$cand" ]]; then
             printf '%s\n' "$cand"
             return 0
         fi
-    fi
-    if [[ -n "$LAST_WALLPAPER" && -f "$LAST_WALLPAPER" ]]; then
-        printf '%s\n' "$LAST_WALLPAPER"
-        return 0
     fi
     return 1
 }
@@ -91,40 +135,63 @@ detect_wallpaper_mode() {
     fi
 }
 
+ensure_theme_dirs() {
+    mkdir -p \
+        "${XDG_CONFIG_HOME}/mango" "${XDG_CONFIG_HOME}/foot" \
+        "${XDG_CONFIG_HOME}/fuzzel" "${XDG_CONFIG_HOME}/fnott" \
+        "${XDG_CONFIG_HOME}/btop/themes" "${XDG_CONFIG_HOME}/cava" \
+        "${XDG_CONFIG_HOME}/rovr/themes" "${XDG_CONFIG_HOME}/fastfetch" \
+        "${XDG_CONFIG_HOME}/rmpc/themes" "${XDG_CONFIG_HOME}/quickshell" \
+        "${XDG_CONFIG_HOME}/gtk-3.0" "${XDG_CONFIG_HOME}/gtk-4.0" \
+        "${XDG_CONFIG_HOME}/nvim/lua" \
+        "${XDG_CONFIG_HOME}/qt5ct/colors" "${XDG_CONFIG_HOME}/qt6ct/colors" \
+        "${XDG_CONFIG_HOME}/Kvantum/Matugen" "${XDG_CONFIG_HOME}/vesktop/themes" \
+        "${XDG_CONFIG_HOME}/spicetify/Themes/Matugen" "${XDG_CONFIG_HOME}/zed/themes"
+}
+
 sync_extra_apps() {
     local effective_mode="$1"
-
-    mkdir -p \
-        "${XDG_CONFIG_HOME}/qt5ct/colors" "${XDG_CONFIG_HOME}/qt6ct/colors" \
-        "${XDG_CONFIG_HOME}/Kvantum/Matugen" "${XDG_CONFIG_HOME}/btop/themes" \
-        "${XDG_CONFIG_HOME}/nvim/lua" "${XDG_CONFIG_HOME}/zed/themes" \
-        "${XDG_CONFIG_HOME}/spicetify/Themes/Matugen" "${XDG_CONFIG_HOME}/vesktop/themes"
+    ensure_theme_dirs
 
     # 1. Foot initial color theme
     local foot_ini="${XDG_CONFIG_HOME}/foot/foot.ini"
     if [[ -f "$foot_ini" ]]; then
         if grep -q '^initial-color-theme=' "$foot_ini"; then
-            sed -i "s/^initial-color-theme=.*/initial-color-theme=${effective_mode}/" "$foot_ini"
+            sed -i --follow-symlinks "s/^initial-color-theme=.*/initial-color-theme=${effective_mode}/" "$foot_ini"
         elif grep -q '^\[main\]' "$foot_ini"; then
-            sed -i "/^\[main\]/a initial-color-theme=${effective_mode}" "$foot_ini"
+            sed -i --follow-symlinks "/^\[main\]/a initial-color-theme=${effective_mode}" "$foot_ini"
         else
             printf '\n[main]\ninitial-color-theme=%s\n' "$effective_mode" >> "$foot_ini"
         fi
     fi
 
-    # 2. GTK-3.0 & GTK-4.0 dark-mode preference
+    # 2. GTK-3.0 & GTK-4.0 dark-mode preference, adw-gtk3 theme, and Papirus-Matugen icons
     local prefer_dark=1
-    [[ "$effective_mode" == "light" ]] && prefer_dark=0
+    local gtk_theme="adw-gtk3-dark"
+    local icon_theme="Papirus-Matugen-Dark"
+    if [[ "$effective_mode" == "light" ]]; then
+        prefer_dark=0
+        gtk_theme="adw-gtk3"
+        icon_theme="Papirus-Matugen-Light"
+    fi
     for gtk_ini in "${XDG_CONFIG_HOME}/gtk-3.0/settings.ini" "${XDG_CONFIG_HOME}/gtk-4.0/settings.ini"; do
         if [[ -f "$gtk_ini" ]]; then
             if grep -q '^gtk-application-prefer-dark-theme=' "$gtk_ini"; then
-                sed -i "s/^gtk-application-prefer-dark-theme=.*/gtk-application-prefer-dark-theme=${prefer_dark}/" "$gtk_ini"
+                sed -i --follow-symlinks "s/^gtk-application-prefer-dark-theme=.*/gtk-application-prefer-dark-theme=${prefer_dark}/" "$gtk_ini"
             else
                 printf 'gtk-application-prefer-dark-theme=%s\n' "$prefer_dark" >> "$gtk_ini"
+            fi
+            if grep -q '^gtk-theme-name=' "$gtk_ini"; then
+                sed -i --follow-symlinks "s/^gtk-theme-name=.*/gtk-theme-name=${gtk_theme}/" "$gtk_ini"
+            fi
+            if grep -q '^gtk-icon-theme-name=' "$gtk_ini"; then
+                sed -i --follow-symlinks "s/^gtk-icon-theme-name=.*/gtk-icon-theme-name=${icon_theme}/" "$gtk_ini"
             fi
         fi
     done
     if command -v gsettings >/dev/null 2>&1; then
+        gsettings set org.gnome.desktop.interface gtk-theme "$gtk_theme" >/dev/null 2>&1 || true
+        gsettings set org.gnome.desktop.interface icon-theme "$icon_theme" >/dev/null 2>&1 || true
         if [[ "$effective_mode" == "light" ]]; then
             gsettings set org.gnome.desktop.interface color-scheme 'prefer-light' >/dev/null 2>&1 || true
         else
@@ -132,12 +199,15 @@ sync_extra_apps() {
         fi
     fi
 
-    # 3. qt5ct & qt6ct point to Matugen.conf
+    # 3. qt5ct & qt6ct point to Matugen.conf and Papirus-Matugen icons
     for qt in qt5ct qt6ct; do
         local qconf="${XDG_CONFIG_HOME}/${qt}/${qt}.conf"
         local qcol="${XDG_CONFIG_HOME}/${qt}/colors/Matugen.conf"
         if [[ -f "$qconf" && -f "$qcol" ]]; then
-            sed -i "s|^color_scheme_path=.*|color_scheme_path=${qcol}|" "$qconf"
+            sed -i --follow-symlinks "s|^color_scheme_path=.*|color_scheme_path=${qcol}|" "$qconf"
+        fi
+        if [[ -f "$qconf" ]]; then
+            sed -i --follow-symlinks "s|^icon_theme=.*|icon_theme=${icon_theme}|" "$qconf"
         fi
     done
 
@@ -175,7 +245,27 @@ PY
         done
     fi
 
-    # 6. VS Code / Code - OSS / VSCodium colorCustomizations merge
+    # 6. Antigravity & VS Code colorCustomizations merge (only if installed/configured)
+    local ag_colors="${CACHE_DIR}/antigravity-colors.json"
+    local ag_settings="${XDG_CONFIG_HOME}/Antigravity/User/settings.json"
+    if [[ -f "$ag_colors" && -f "$ag_settings" ]]; then
+        python3 - "$ag_settings" "$ag_colors" <<'PY'
+import json, sys
+s_path, c_path = sys.argv[1], sys.argv[2]
+try:
+    s = json.load(open(s_path))
+except Exception:
+    s = {}
+c = json.load(open(c_path))
+for key in ("workbench.colorCustomizations", "editor.tokenColorCustomizations"):
+    if key in c:
+        merged = dict(s.get(key) or {})
+        merged.update(c[key])
+        s[key] = merged
+json.dump(s, open(s_path, "w"), indent=2)
+PY
+    fi
+
     local vscode_colors="${CACHE_DIR}/vscode-colors.json"
     if [[ -f "$vscode_colors" ]]; then
         for vdir in \
@@ -214,11 +304,35 @@ PY
         done
         setsid -f fnott </dev/null >/dev/null 2>&1
     fi
+
+    # 9. Reload MangoWM config so dynamic borders take effect
+    if command -v mmsg >/dev/null 2>&1 && [[ -n "${MANGO_INSTANCE_SIGNATURE:-}" || -n "${WAYLAND_DISPLAY:-}" ]]; then
+        mmsg dispatch reload_config >/dev/null 2>&1 || true
+    fi
+
+    # 10. Ensure dashq matugenPath uses an expanded absolute path (QML doesn't expand ~)
+    local dashq_cfg="${XDG_CONFIG_HOME}/dashq/config.json"
+    local matugen_qml="${XDG_CONFIG_HOME}/quickshell/MatugenColors.qml"
+    if [[ -f "$dashq_cfg" ]] && command -v jq >/dev/null 2>&1; then
+        local cur_mpath
+        cur_mpath="$(jq -r '.matugenPath // empty' "$dashq_cfg" 2>/dev/null || true)"
+        if [[ "$cur_mpath" == "~/"* && "$cur_mpath" != "$matugen_qml" ]]; then
+            local tmp_dashq
+            tmp_dashq="$(mktemp)"
+            if jq --arg p "$matugen_qml" '.matugenPath = $p' "$dashq_cfg" > "$tmp_dashq" 2>/dev/null; then
+                cat "$tmp_dashq" > "$dashq_cfg"
+            fi
+            rm -f "$tmp_dashq"
+        fi
+    fi
 }
 
 apply_theme() {
     local wall_arg="${1:-}"
     local effective_mode="dark"
+    local scheme
+    scheme="$(profile_to_scheme "$COLOR_PROFILE")"
+    ensure_theme_dirs
 
     if [[ "$THEME_MODE" == "theme" ]]; then
         local tfile="${THEMES_DIR}/${STATIC_THEME}.json"
@@ -226,25 +340,33 @@ apply_theme() {
             echo "theme-ctl: static theme not found: $tfile" >&2
             exit 1
         fi
-        local seed mode scheme
+        local seed mode theme_scheme contrast_val
         seed="$(jq -r '.seed' "$tfile")"
         mode="$(jq -r '.mode // "dark"' "$tfile")"
-        scheme="$(jq -r '.scheme // "scheme-tonal-spot"' "$tfile")"
+        theme_scheme="$(jq -r '.scheme // empty' "$tfile")"
+        contrast_val="$(jq -r '.contrast // empty' "$tfile")"
+        [[ "$COLOR_PROFILE" != "default" ]] && theme_scheme="$scheme"
+        theme_scheme="${theme_scheme:-$scheme}"
+        contrast_val="${contrast_val:-$CONTRAST}"
         effective_mode="$mode"
-        matugen color hex "$seed" --mode "$mode" --type "$scheme" --continue-on-error
+        matugen color hex "$seed" --mode "$mode" --type "$theme_scheme" --contrast "$contrast_val" --continue-on-error
     else
-        local wallpaper
+        local wallpaper img_src
         wallpaper="$(resolve_wallpaper "$wall_arg")" || {
             echo "theme-ctl: no valid wallpaper found" >&2
             exit 1
         }
         LAST_WALLPAPER="$wallpaper"
+        img_src="$(extract_image_source "$wallpaper")" || {
+            echo "theme-ctl: failed to extract image source from $wallpaper" >&2
+            exit 1
+        }
         if [[ "$THEME_MODE" == "auto" ]]; then
-            effective_mode="$(detect_wallpaper_mode "$wallpaper")"
+            effective_mode="$(detect_wallpaper_mode "$img_src")"
         else
             effective_mode="$THEME_MODE"
         fi
-        matugen image --source-color-index 0 --mode "$effective_mode" --continue-on-error "$wallpaper"
+        matugen image --source-color-index 0 --mode "$effective_mode" --type "$scheme" --contrast "$CONTRAST" --continue-on-error "$img_src"
     fi
 
     sync_extra_apps "$effective_mode"
@@ -280,6 +402,33 @@ pick_mode_menu() {
 
 list_static_themes() {
     find "$THEMES_DIR" -maxdepth 1 -name '*.json' -printf '%f\n' 2>/dev/null | sed 's/\.json$//' | sort
+}
+
+step_profile() {
+    local dir="${1:-next}"
+    local profiles=("default" "vibrant" "pastel" "mono" "expressive" "fidelity" "neutral")
+    local idx=0 i
+    for i in "${!profiles[@]}"; do
+        if [[ "${profiles[$i]}" == "$COLOR_PROFILE" ]]; then
+            idx="$i"
+            break
+        fi
+    done
+    if [[ "$dir" == "prev" ]]; then
+        idx=$(((idx - 1 + ${#profiles[@]}) % ${#profiles[@]}))
+    else
+        idx=$(((idx + 1) % ${#profiles[@]}))
+    fi
+    COLOR_PROFILE="${profiles[$idx]}"
+    apply_theme
+    command -v notify-send >/dev/null 2>&1 && notify-send -a "Theme" "Profile: ${COLOR_PROFILE} ($(profile_to_scheme "$COLOR_PROFILE"))"
+}
+
+pick_profile_menu() {
+    local sel
+    sel="$(printf "default\nvibrant\npastel\nmono\nexpressive\nfidelity\nneutral\nrainbow\ncontent" | fuzzel --dmenu --prompt="Color Profile > " --lines=9)" || exit 0
+    COLOR_PROFILE="$sel"
+    apply_theme
 }
 
 step_static_theme() {
@@ -372,7 +521,7 @@ handle_bar() {
             ;;
         menu)
             local sel
-            sel="$(list_bar_presets | fuzzel --dmenu --prompt="Bar Layout > " --lines=6)" || exit 0
+            sel="$(list_bar_presets | fuzzel --dmenu --prompt="Bar Layout > " --lines=12)" || exit 0
             BAR_PRESET="$sel"
             save_state
             qs -c dashq ipc call bar setPreset "$sel" >/dev/null 2>&1 || true
@@ -400,6 +549,29 @@ case "$cmd" in
             *) echo "Usage: theme-ctl mode {auto|dark|light|theme|next|prev|menu}" >&2; exit 1 ;;
         esac
         ;;
+    profile)
+        sub="${1:-next}"
+        case "$sub" in
+            next|prev) step_profile "$sub" ;;
+            menu) pick_profile_menu ;;
+            default|vibrant|pastel|mono|expressive|fidelity|neutral|rainbow|content|smart)
+                COLOR_PROFILE="$sub"
+                apply_theme
+                ;;
+            *) echo "Usage: theme-ctl profile {default|vibrant|pastel|mono|expressive|fidelity|neutral|rainbow|content|next|prev|menu}" >&2; exit 1 ;;
+        esac
+        ;;
+    contrast)
+        CONTRAST="${1:-0.0}"
+        apply_theme
+        ;;
+    themes)
+        if [[ "${1:-}" == "--json" ]]; then
+            jq -s '.' "${THEMES_DIR}"/*.json
+        else
+            list_static_themes
+        fi
+        ;;
     theme)
         sub="${1:-menu}"
         case "$sub" in
@@ -420,22 +592,28 @@ case "$cmd" in
         handle_bar "${1:-menu}"
         ;;
     reload|apply)
+        if [[ -n "${1:-}" && "$THEME_MODE" == "theme" ]]; then
+            THEME_MODE="auto"
+        fi
         apply_theme "${1:-}"
         ;;
     status)
         if [[ "${1:-}" == "--json" ]]; then
-            jq -n --arg mode "$THEME_MODE" --arg theme "$STATIC_THEME" --arg wall "$LAST_WALLPAPER" --arg bar "$BAR_PRESET" \
-                '{mode:$mode, theme:$theme, wallpaper:$wall, bar:$bar}'
+            jq -n --arg mode "$THEME_MODE" --arg profile "$COLOR_PROFILE" --arg contrast "$CONTRAST" --arg theme "$STATIC_THEME" --arg wall "$LAST_WALLPAPER" --arg bar "$BAR_PRESET" \
+                '{mode:$mode, profile:$profile, contrast:$contrast, theme:$theme, wallpaper:$wall, bar:$bar}'
         else
-            printf 'Mode: %s\nStatic Theme: %s\nBar Preset: %s\nWallpaper: %s\n' \
-                "$THEME_MODE" "$STATIC_THEME" "$BAR_PRESET" "${LAST_WALLPAPER:-<none>}"
+            printf 'Mode: %s\nProfile: %s (%s)\nContrast: %s\nStatic Theme: %s\nBar Preset: %s\nWallpaper: %s\n' \
+                "$THEME_MODE" "$COLOR_PROFILE" "$(profile_to_scheme "$COLOR_PROFILE")" "$CONTRAST" "$STATIC_THEME" "$BAR_PRESET" "${LAST_WALLPAPER:-<none>}"
         fi
         ;;
     *)
         cat <<EOF
 Usage: theme-ctl <command> [args]
   mode {auto|dark|light|theme|next|prev|menu}
+  profile {default|vibrant|pastel|mono|expressive|fidelity|neutral|next|prev|menu}
+  contrast <-1.0..1.0>
   theme {<name>|next|prev|menu}
+  themes [--json]
   wallpaper {<path>|next|prev|random|menu}
   bar {<preset>|next|prev|menu}
   reload [<wallpaper_path>]

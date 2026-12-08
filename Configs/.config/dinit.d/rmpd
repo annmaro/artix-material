@@ -1,0 +1,4 @@
+type = process
+command = /usr/bin/rmpd
+smooth-recovery = true
+depends-on = pipewire

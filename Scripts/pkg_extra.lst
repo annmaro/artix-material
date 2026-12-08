@@ -1,18 +1,27 @@
-# Extra & Themed Applications
+# Extra Installed Applications (configured from nixri)
 # Format: package_name (AUR packages require paru or yay)
 
-qt5ct
-qt6ct
-kvantum
 cava
-tmux
-fzf
-yazi
+rovr-bin
+rmpc
+rmpd-bin
+yt-x
+chafa
+surge-bin
+cliamp
+mpv
+mpv-mpris
+yt-dlp
 firefox
 keepassxc
-zed
-code
-vesktop
-spicetify-cli
-breeze-icons
-papirus-icon-theme
+easyeffects
+syncthing
+syncthing-dinit
+qbittorrent
+fzf
+eza
+fd
+ripgrep
+bat
+zoxide
+antigravity

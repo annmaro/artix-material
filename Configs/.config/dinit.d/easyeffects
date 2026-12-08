@@ -1,0 +1,5 @@
+type = process
+command = /usr/bin/easyeffects --gapplication-service
+smooth-recovery = true
+depends-on = pipewire
+depends-on = wireplumber

@@ -1,13 +1,47 @@
-#!/bin/sh
-mkdir -p ~/Pictures/Screenshots
-OUTPUT="$HOME/Pictures/Screenshots/satty-$(date +%Y%m%d-%H%M%S).png"
+#!/usr/bin/env bash
+set -euo pipefail
 
-case "$1" in
-  region)
-    grim -g "$(slurp -d)" -t ppm - | satty -f - --copy-command wl-copy --output-filename "$OUTPUT"
-    ;;
-  full)
-    grim -t ppm - | satty -f - --copy-command wl-copy --output-filename "$OUTPUT"
-    ;;
+SHOT_DIR="${XDG_PICTURES_DIR:-$HOME/Pictures}/Screenshots"
+mkdir -p "$SHOT_DIR"
+OUTPUT="${SHOT_DIR}/screenshot-$(date +%Y%m%d-%H%M%S).png"
+
+# Read active MangoWM accent color for slurp selection border if available
+BORDER_COLOR="d8a657ff"
+MANGO_COLORS="${XDG_CONFIG_HOME:-$HOME/.config}/mango/colors.conf"
+if [[ -r "$MANGO_COLORS" ]]; then
+    parsed="$(sed -n 's/^focus_color[[:space:]]*=[[:space:]]*0x\([0-9a-fA-F]\{6,8\}\).*/\1/p' "$MANGO_COLORS" | head -n 1 || true)"
+    if [[ -n "$parsed" ]]; then
+        BORDER_COLOR="$parsed"
+    fi
+fi
+
+select_region() {
+    slurp -b 00000000 -c "$BORDER_COLOR" "$@" || return 1
+}
+
+action="${1:-region}"
+case "$action" in
+    region|s)
+        region="$(select_region)" || exit 0
+        grim -g "$region" -t ppm - | satty -f - --output-filename "$OUTPUT"
+        ;;
+    output|m)
+        region="$(select_region -o)" || exit 0
+        grim -g "$region" -t ppm - | satty -f - --output-filename "$OUTPUT"
+        ;;
+    full|p)
+        grim -t ppm - | satty -f - --output-filename "$OUTPUT"
+        ;;
+    quick)
+        region="$(select_region)" || exit 0
+        grim -g "$region" "$OUTPUT"
+        wl-copy < "$OUTPUT"
+        if command -v notify-send >/dev/null 2>&1; then
+            notify-send -a "Screenshot" -i "$OUTPUT" "Screenshot Saved" "$(basename "$OUTPUT")"
+        fi
+        ;;
+    *)
+        echo "Usage: $(basename "$0") {region|full|output|quick}" >&2
+        exit 1
+        ;;
 esac
-

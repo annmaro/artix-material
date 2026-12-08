@@ -1,19 +1,27 @@
-# Core Artix + Umbriel + dashq stack
+# Core Artix + MangoWM + dashq + greetd/sysc-greet stack
 # Format: package_name (comments start with #)
 
-# Compositor & Shell
-umbriel
+# Compositor, Greeter & Shell
+mangowm-git
 quickshell-git
+greetd
+greetd-dinit
+sysc-greet-mango
+kitty
+gslapper
+turnstile
+turnstile-dinit
+
+# Terminal, Launcher & Notifications
 foot
 fuzzel
-fnott
+fnott-git
 
 # Wallpaper & Dynamic Theming
 awww
-waytrogen
-matugen
+waytrogen-bin
+matugen-bin
 imagemagick
-adw-gtk-theme
 
 # Wayland Utilities & Media
 grim
@@ -22,28 +30,43 @@ satty
 wl-clipboard
 cliphist
 wlsunset
-hyprpicker
-wf-recorder
 brightnessctl
 wireplumber
+wireplumber-dinit
 pipewire
+pipewire-dinit
 pipewire-pulse
+pipewire-pulse-dinit
 pipewire-alsa
-playerctl
+pipewire-jack
+rtkit
 
 # Desktop Apps & CLI Tools
 thunar
-neovim
+thunar-archive-plugin
+thunar-volman
+fish
+starship
 btop
+fastfetch
 jq
 python
 gawk
 procps-ng
 networkmanager
-bluez
+networkmanager-dinit
 bluez-utils
 elogind
+elogind-dinit
 dinit
+dbus-dinit-user
+xdg-utils
+xdg-user-dirs
 ttf-jetbrains-mono-nerd
 noto-fonts
 noto-fonts-emoji
+adwaita-icon-theme
+breeze-icons
+papirus-icon-theme
+papirus-folders
+adw-gtk-theme

@@ -26,7 +26,7 @@ Thumbs.db
 *.pem
 
 # Generated Matugen outputs (regenerated dynamically by theme-ctl)
-Configs/.config/umbriel/colors.toml
+Configs/.config/mango/colors.conf
 Configs/.config/foot/colors.ini
 Configs/.config/foot/osc-colors.env
 Configs/.config/fuzzel/colors.ini
@@ -34,6 +34,10 @@ Configs/.config/fnott/fnott.ini
 Configs/.config/gtk-3.0/colors.css
 Configs/.config/gtk-4.0/colors.css
 Configs/.config/btop/themes/matugen.theme
+Configs/.config/fastfetch/config.jsonc
+Configs/.config/rovr/themes/matugen.tcss
+Configs/.config/rovr/config.toml
+Configs/.config/rmpc/themes/current.ron
 Configs/.config/qt5ct/colors/Matugen.conf
 Configs/.config/qt6ct/colors/Matugen.conf
 Configs/.config/Kvantum/Matugen/Matugen.kvconfig

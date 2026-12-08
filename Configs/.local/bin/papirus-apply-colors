@@ -1,0 +1,127 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+XDG_CACHE_HOME="${XDG_CACHE_HOME:-$HOME/.cache}"
+XDG_DATA_HOME="${XDG_DATA_HOME:-$HOME/.local/share}"
+
+ENV_FILE="${XDG_CACHE_HOME}/artix/matugen/papirus-colors.env"
+ICONS_DIR="${XDG_DATA_HOME}/icons"
+SRC_BASE="/usr/share/icons/Papirus"
+
+[[ -r "$ENV_FILE" ]] || exit 0
+[[ -d "$SRC_BASE" ]] || exit 0
+
+# shellcheck source=/dev/null
+source "$ENV_FILE"
+[[ -n "${PAPIRUS_PRIMARY:-}" ]] || exit 0
+
+python3 - "$SRC_BASE" "$ICONS_DIR" "$PAPIRUS_PRIMARY" <<'PY'
+import os
+import sys
+
+src_base, icons_dir, primary_hex = sys.argv[1], sys.argv[2], sys.argv[3].strip().lower()
+
+def hex_to_rgb(h):
+    h = h.lstrip("#")
+    return tuple(int(h[i:i+2], 16) for i in (0, 2, 4))
+
+def scale_hex(h, factor):
+    r, g, b = hex_to_rgb(h)
+    return "#{:02x}{:02x}{:02x}".format(
+        max(0, min(255, int(round(r * factor)))),
+        max(0, min(255, int(round(g * factor)))),
+        max(0, min(255, int(round(b * factor)))),
+    )
+
+front_color = f"#{primary_hex.lstrip('#')}"
+back_color = scale_hex(front_color, 0.80)
+glyph_color = scale_hex(front_color, 0.36)
+
+sizes = ["22x22", "24x24", "32x32", "48x48", "64x64"]
+
+themes = [
+    ("Papirus-Matugen-Dark", "Papirus-Dark,breeze-dark,hicolor", "Papirus icon theme with Matugen folder colors (dark)"),
+    ("Papirus-Matugen-Light", "Papirus-Light,breeze,hicolor", "Papirus icon theme with Matugen folder colors (light)"),
+]
+
+dirs_list = ",".join(f"{s}/places" for s in sizes)
+scaled_list = ",".join(f"{s}@2x/places" for s in sizes)
+
+index_sections = []
+for s in sizes:
+    px = s.split("x")[0]
+    index_sections.append(f"[{s}/places]\nContext=Places\nSize={px}\nType=Fixed\n")
+    index_sections.append(f"[{s}@2x/places]\nContext=Places\nSize={px}\nScale=2\nType=Fixed\n")
+sections_text = "\n".join(index_sections)
+
+for theme_name, inherits, comment in themes:
+    theme_dir = os.path.join(icons_dir, theme_name)
+    os.makedirs(theme_dir, exist_ok=True)
+
+    index_path = os.path.join(theme_dir, "index.theme")
+    with open(index_path, "w") as f:
+        f.write(
+            f"[Icon Theme]\n"
+            f"Name={theme_name}\n"
+            f"Comment={comment}\n"
+            f"Inherits={inherits}\n"
+            f"Example=folder\n"
+            f"FollowsColorScheme=true\n"
+            f"Directories={dirs_list}\n"
+            f"ScaledDirectories={scaled_list}\n\n"
+            f"{sections_text}"
+        )
+
+    for s in sizes:
+        link_2x = os.path.join(theme_dir, f"{s}@2x")
+        if not os.path.lexists(link_2x):
+            os.symlink(s, link_2x)
+
+        src_places = os.path.join(src_base, s, "places")
+        dst_places = os.path.join(theme_dir, s, "places")
+        os.makedirs(dst_places, exist_ok=True)
+
+        if not os.path.isdir(src_places):
+            continue
+
+        for entry in os.listdir(src_places):
+            if not (entry.startswith("folder-blue") or entry.startswith("user-blue")):
+                continue
+            if entry.startswith("folder-bluegrey") or entry.startswith("user-bluegrey"):
+                continue
+
+            src_file = os.path.join(src_places, entry)
+            dst_name = entry.replace("-blue", "-matugen", 1)
+            dst_file = os.path.join(dst_places, dst_name)
+
+            if os.path.islink(src_file):
+                target = os.readlink(src_file).replace("-blue", "-matugen")
+                if os.path.lexists(dst_file):
+                    os.unlink(dst_file)
+                os.symlink(target, dst_file)
+            elif os.path.isfile(src_file):
+                with open(src_file, "r") as sf:
+                    svg = sf.read()
+                svg = (
+                    svg.replace("#5294e2", front_color)
+                       .replace("#4877b1", back_color)
+                       .replace("#1d344f", glyph_color)
+                )
+                with open(dst_file, "w") as df:
+                    df.write(svg)
+
+            # Symlink generic folder*.svg / user*.svg -> *-matugen*.svg
+            generic_name = dst_name.replace("-matugen", "", 1)
+            generic_file = os.path.join(dst_places, generic_name)
+            if os.path.lexists(generic_file):
+                os.unlink(generic_file)
+            os.symlink(dst_name, generic_file)
+PY
+
+for theme in Papirus-Matugen-Dark Papirus-Matugen-Light; do
+    if command -v papirus-folders >/dev/null 2>&1; then
+        papirus-folders -o -t "$theme" -C matugen >/dev/null 2>&1 || true
+    elif command -v gtk-update-icon-cache >/dev/null 2>&1; then
+        gtk-update-icon-cache -qf "${ICONS_DIR}/${theme}" || true
+    fi
+done

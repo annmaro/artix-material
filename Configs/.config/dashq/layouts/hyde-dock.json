@@ -2,16 +2,22 @@
   "bar": {
     "style": "dock",
     "position": "top",
-    "height": 44,
+    "height": 40,
     "radius": 18,
     "buttonRadius": 12,
     "groupShape": "pill",
-    "margin": { "top": 8, "bottom": 0, "horizontal": 12 },
+    "margin": {
+      "top": 2,
+      "bottom": 0,
+      "horizontal": 6
+    },
     "groups": {
       "center": [
         {
           "widgets": [
-            "widgets/PowerWidget.qml"
+            "widgets/PowerWidget.qml",
+            "widgets/BrightnessWidget.qml",
+            "widgets/VolumeWidget.qml"
           ]
         },
         {
@@ -23,8 +29,8 @@
         {
           "widgets": [
             "widgets/TaskbarWidget.qml",
-            "widgets/CaffeineWidget.qml",
-            "widgets/ClockWidget.qml"
+            "widgets/ClockWidget.qml",
+            "widgets/WeatherWidget.qml"
           ]
         },
         {
@@ -34,8 +40,7 @@
         },
         {
           "widgets": [
-            "widgets/BarPresetWidget.qml",
-            "widgets/ThemeWidget.qml",
+            "widgets/NotificationsWidget.qml",
             "widgets/ControlCenterWidget.qml"
           ]
         }

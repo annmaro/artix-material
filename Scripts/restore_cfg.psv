@@ -5,40 +5,55 @@
 #   P = Preserve if target already exists
 #   S = Sync / overwrite listed items
 #   O = Overwrite entire target item/directory
-#   L = Symlink-only (default behavior for all entries unless --copy is passed)
 
 # Core Compositor & Shell
-S|${HOME}/.config/umbriel|config.toml|umbriel
+S|${HOME}/.config/mango|config.toml|mangowm-git
 P|${HOME}/.config/dashq|config.json|quickshell-git
 S|${HOME}/.config/dashq|layouts|quickshell-git
 
 # Terminal, Launcher & Notifications
 S|${HOME}/.config/foot|foot.ini osc-colors.sh|foot
-S|${HOME}/.config/fuzzel|fuzzel.ini|fuzzel
+S|${HOME}/.config/fuzzel|fuzzel.ini fuzzel-logout.ini keybinds.txt|fuzzel
+S|${HOME}/.config/satty|config.toml|satty
 
 # Matugen Dynamic Theming
-S|${HOME}/.config/matugen|config.toml templates|matugen
+S|${HOME}/.config/matugen|config.toml templates|matugen-bin
 
 # Wallpaper
-P|${HOME}/.config/waytrogen|config.json|waytrogen
+P|${HOME}/.config/waytrogen|config.json|waytrogen-bin
 
-# GTK & Qt / Kvantum
+# GTK & XDG MIME Associations
 S|${HOME}/.config/gtk-3.0|gtk.css settings.ini|gtk3
 S|${HOME}/.config/gtk-4.0|gtk.css settings.ini|gtk4
+P|${HOME}/.config|mimeapps.list|xdg-utils
+
+# Installed CLI, Shell, Git & Media Apps (ported from nixri)
+P|${HOME}/.config/btop|btop.conf|btop
+P|${HOME}/.config/cava|config|cava
+P|${HOME}/.config/fish|config.fish|fish
+P|${HOME}/.config|starship.toml|starship
+P|${HOME}/.config/git|config ignore|git
+P|${HOME}/.config/pipewire|pipewire.conf.d pipewire-pulse.conf.d|pipewire
+P|${HOME}/.config/mpv|mpv.conf input.conf|mpv
+S|${HOME}/.config/rmpc|config.ron|rmpc
+P|${HOME}/.config/rmpd|rmpd.toml|rmpd-bin
+P|${HOME}/.config/yt-x|config yt-x.conf|yt-x
+P|${HOME}/.config/cliamp|config.toml|cliamp
+
+# User dinit services (boot.d is managed by Scripts/restore_svc.sh)
+P|${HOME}/.config/dinit.d|boot rmpd syncthing surge easyeffects|dinit
+
+# Local Scripts
+S|${HOME}/.local/bin|foot-apply-colors fuzzel-keybinds fuzzel-logout launcher mango-autostart matugen-apply mpris-ctl papirus-apply-colors rmpc-theme-switcher screen-record screenshot start-mango theme-ctl tmux-sessionizer toggle-night-mode|bash
+
+S|${HOME}/.config/nvim|init.lua|neovim
+S|${HOME}/.config/nvim/lua|config plugins|neovim
+
 S|${HOME}/.config/qt5ct|qt5ct.conf|qt5ct
 S|${HOME}/.config/qt6ct|qt6ct.conf|qt6ct
 S|${HOME}/.config/Kvantum|kvantum.kvconfig|kvantum
-
-# CLI & Extra Themed Apps
-P|${HOME}/.config/btop|btop.conf|btop
-P|${HOME}/.config/cava|config|cava
-P|${HOME}/.config/nvim|init.lua|neovim
 P|${HOME}/.config/zed|settings.json|zed
-P|${HOME}/.config/Code/User|settings.json|code
 S|${HOME}/.config/spicetify/Themes/Matugen|user.css|spicetify-cli
 
-# User dinit services
-P|${HOME}/.config/dinit.d|boot boot.d|dinit
-
-# Local Scripts
-S|${HOME}/.local/bin|foot-apply-colors fuzzel-logout launcher matugen-apply mpris-ctl screen-record screenshot theme-ctl tmux-sessionizer toggle-night-mode|bash
+# Deferred configs (uninstalled apps — uncomment when installed)
+# P|${HOME}/.config/Code/User|settings.json|code

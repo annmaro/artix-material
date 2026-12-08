@@ -1,0 +1,390 @@
+# MangoWM configuration (TOML, ported from nixri for Artix Linux)
+
+[env]
+XDG_CURRENT_DESKTOP = "mango"
+XDG_SESSION_DESKTOP = "mango"
+ELECTRON_OZONE_PLATFORM_HINT = "auto"
+QT_QPA_PLATFORMTHEME = "qt6ct"
+XCURSOR_SIZE = "24"
+
+[global]
+# Autostart
+exec_once = ["~/.local/bin/mango-autostart"]
+
+# Layout & Scroller Configuration
+circle_layout = ["scroller", "vertical_scroller", "tile", "deck", "monocle"]
+
+scroller_default_proportion = 0.5
+scroller_default_proportion_single = 1.0
+scroller_proportion_preset = [0.5, 1.0]
+scroller_focus_center = 0
+scroller_prefer_center = 0
+scroller_prefer_overspread = 1
+edge_scroller_pointer_focus = 1
+edge_scroller_focus_allow_speed = 25.0
+scroller_structs = 5
+
+# Workspace / Tag Configuration
+tag_num = 9
+tag_carousel = 1
+view_current_to_back = 1
+
+# Borders & Blur
+border_px = 2
+border_radius = 8
+focus_color = 0xd8a657ff
+border_color = 0x3c3836ff
+blur = 1
+blur_layer = 1
+blur_optimized = 0
+blur_params_radius = 12
+blur_params_num_passes = 3
+blur_params_noise = 0.03
+blur_params_brightness = 0.95
+blur_params_contrast = 0.90
+blur_params_saturation = 1.35
+
+# Gaps
+gap_inner_horizontal = 5
+gap_inner_vertical = 5
+gap_outer_horizontal = 5
+gap_outer_vertical = 5
+
+# Dynamically source Matugen colors generated from the wallpaper
+source_optional = "~/.config/mango/colors.conf"
+
+# Inspection & Overview Parameters
+overview_gap_inner = 8
+overview_gap_outer = 32
+overcircle_center_ratio = 0.5
+title_message_bar_height = 52
+title_message_bar_gap = 20
+jump_labels = "HJKLASDFGQWERTYUIOPZXCVBNM"
+
+# Hot Corner / Hot Area Overview
+enable_hotarea = 1
+hotarea_size = 15
+hotarea_corner = 0
+hotarea_disable_on_fullscreen = 1
+
+# Animations
+animations = 1
+layer_animations = 1
+tag_animation_direction = 0
+animation_type_open = "zoom"
+animation_type_close = "slide"
+layer_animation_type_open = "zoom"
+layer_animation_type_close = "zoom"
+animation_duration_move = 300
+animation_duration_open = 250
+animation_duration_close = 250
+animation_duration_tag = 250
+animation_curve_open = [0.215, 0.61, 0.355, 1]
+animation_curve_close = [0.215, 0.61, 0.355, 1]
+animation_curve_move = [0.215, 0.61, 0.355, 1]
+animation_curve_tag = [0.215, 0.61, 0.355, 1]
+
+# Tag Rules (default scroller on all tags, keep 1-3 persistent)
+[[rule.tag_rule]]
+id = 1
+layout_name = "scroller"
+no_hide = 1
+
+[[rule.tag_rule]]
+id = 2
+layout_name = "scroller"
+no_hide = 1
+
+[[rule.tag_rule]]
+id = 3
+layout_name = "scroller"
+no_hide = 1
+
+[[rule.tag_rule]]
+id = 4
+layout_name = "scroller"
+
+[[rule.tag_rule]]
+id = 5
+layout_name = "scroller"
+
+[[rule.tag_rule]]
+id = 6
+layout_name = "scroller"
+
+[[rule.tag_rule]]
+id = 7
+layout_name = "scroller"
+
+[[rule.tag_rule]]
+id = 8
+layout_name = "scroller"
+
+[[rule.tag_rule]]
+id = 9
+layout_name = "scroller"
+
+# Monitor Rules
+[[rule.monitor_rule]]
+name = "^DP-1$"
+width = 3840
+height = 2160
+refresh = 60
+x = 0
+y = 0
+scale = 1.5
+hdr = 1
+hdr_force = 1
+hdr_max_lum = 600
+hdr_max_avg_lum = 400
+primary = 1
+
+[[rule.monitor_rule]]
+name = "^eDP-1$"
+width = 1920
+height = 1080
+refresh = 60
+x = 2560
+y = 0
+scale = 1
+
+# Window Rules
+[[rule.window_rule]]
+focused_opacity = 1.0
+unfocused_opacity = 1.0
+force_fake_maximize = 1
+scroller_proportion = 1.0
+scroller_proportion_single = 1.0
+app_id = "^(helium|firefox|floorp|vivaldi-stable|snd-komelia-MainKt|.vimb-wrapped_|easyeffects|gapless)$"
+
+[[rule.window_rule]]
+focused_opacity = 0.70
+unfocused_opacity = 0.65
+app_id = "^(footclient|foot|rovr|fileManager|com\\.mitchellh\\.ghostty|Alacritty|org\\.wezfurlong\\.wezterm)$"
+
+[[rule.window_rule]]
+focused_opacity = 0.60
+unfocused_opacity = 0.55
+app_id = "^(gnome-disks|org\\.gnome\\.Nautilus|pcmanfm|file-roller|steamwebhelper|spotify|com\\.github\\.th_ch\\.youtube_music)$"
+
+[[rule.window_rule]]
+focused_opacity = 0.75
+unfocused_opacity = 0.70
+app_id = "^(Emacs|proton\\.vpn\\.app\\.gtk|heroic|lutris|discord|webcord|vesktop|nvim|nvim-wrapper|antigravity(-ide)?|Antigravity|dev\\.zed\\.Zed|code|thunar)$"
+
+[[rule.window_rule]]
+force_fake_maximize = 1
+scroller_proportion = 1.0
+scroller_proportion_single = 1.0
+app_id = "mpv"
+
+[[rule.window_rule]]
+force_fake_maximize = 1
+scroller_proportion = 1.0
+scroller_proportion_single = 1.0
+app_id = "io\\.github\\.celluloid_player\\.Celluloid"
+
+[[rule.window_rule]]
+focused_opacity = 1.0
+unfocused_opacity = 1.0
+is_floating = 1
+app_id = "^(com\\.gabm\\.satty|org\\.satty\\.satty|satty)$"
+
+[[rule.window_rule]]
+is_floating = 1
+app_id = "^(tmux-sessionizer|pavucontrol|blueman-manager|nm-applet|nm-connection-editor|nwg-look|qt5ct|qt6ct|yad|app\\.drey\\.Warp|net\\.davidotek\\.pupgui2|Signal|io\\.gitlab\\.theevilskeleton\\.Upscaler|eog)$"
+
+[[rule.window_rule]]
+is_floating = 1
+title = "^Picture-in-Picture$"
+
+[[rule.window_rule]]
+is_named_scratchpad = 1
+is_floating = 1
+width = 1100
+height = 750
+focused_opacity = 0.85
+unfocused_opacity = 0.75
+app_id = "^nvim-scratchpad$"
+
+# Layer Rules
+[[rule.layer_rule]]
+no_blur = 1
+no_animation = 1
+layer_name = "^(selection|slurp)$"
+
+[[rule.layer_rule]]
+no_blur = 1
+no_animation = 1
+layer_name = "^dashq-backdrop$"
+
+[[rule.layer_rule]]
+no_animation = 1
+layer_name = "^dashq$"
+
+[[rule.layer_rule]]
+no_animation = 1
+layer_name = "^dashq-popup$"
+
+[[rule.layer_rule]]
+no_blur = 0
+no_animation = 1
+layer_name = "^dashq-polkit$"
+
+[[rule.layer_rule]]
+no_animation = 1
+layer_name = "^(fnott|notifications)$"
+
+[bind.default]
+# Inspection Modes: Overview, Jump, Overcircle, Switcher
+"SUPER+Tab" = "toggleworkspaceoverview,scroll_occupied"
+"SUPER+SHIFT+Tab" = "toggleworkspaceoverview,scroll_all"
+"ALT+Tab" = "togglejump"
+
+# Overcircle bindings
+"SUPER+ALT+j" = "overcircle,next"
+"SUPER+ALT+SHIFT+j" = "overcircle,prev"
+"SUPER+CTRL+j" = "overcircle,current_next"
+"SUPER+CTRL+SHIFT+j" = "overcircle,current_prev"
+
+# Switcher bindings (Alt-Tab visual switcher)
+"ALT+grave" = "switcher,next"
+"ALT+SHIFT+grave" = "switcher,prev"
+"SUPER+ALT+grave" = "switcher,all_tag_next"
+"SUPER+ALT+SHIFT+grave" = "switcher,all_tag_prev"
+
+# Layout switching bindings
+"SUPER+n" = "switch_layout"
+"SUPER+s" = "setlayout,scroller"
+"SUPER+ALT+s" = "setlayout,vertical_scroller"
+"SUPER+ALT+t" = "setlayout,tile"
+"SUPER+m" = "setlayout,monocle"
+
+# Scroller stack & proportion controls
+"SUPER+CTRL+ALT+h" = "scroller_stack,left"
+"SUPER+CTRL+ALT+l" = "scroller_stack,right"
+"SUPER+CTRL+ALT+k" = "scroller_stack,up"
+"SUPER+CTRL+ALT+j" = "scroller_stack,down"
+"SUPER+ALT+1" = "set_proportion,0.33"
+"SUPER+ALT+2" = "set_proportion,0.5"
+"SUPER+ALT+3" = "set_proportion,1.0"
+
+# Core Application & Window Management
+"SUPER+q" = "killclient"
+"SUPER+SHIFT+e" = "spawn_shell,pkill -x fuzzel || ~/.local/bin/fuzzel-logout"
+"SUPER+Return" = "spawn,footclient"
+"SUPER+t" = "spawn,footclient"
+"SUPER+Space" = "spawn_shell,pkill -x fuzzel || fuzzel"
+"SUPER+d" = "spawn,thunar"
+"SUPER+ALT+e" = "spawn,thunar"
+"SUPER+f" = "spawn,firefox"
+"SUPER+a" = "spawn,antigravity"
+"SUPER+SHIFT+b" = "spawn,footclient -e btop"
+"SUPER+SHIFT+q" = "spawn_shell,pkill -x qs || true; setsid -f qs -c dashq >/dev/null 2>&1"
+"SUPER+ALT+w" = "spawn_shell,qs -c dashq ipc call popup toggle weather"
+"SUPER+ALT+c" = "spawn_shell,qs -c dashq ipc call popup toggle clock"
+"SUPER+ALT+m" = "spawn_shell,qs -c dashq ipc call popup toggle music"
+"SUPER+ALT+d" = "spawn_shell,qs -c dashq ipc call popup toggle controlcenter"
+"SUPER+CTRL+k" = "spawn_shell,pkill -x fuzzel || ~/.local/bin/fuzzel-keybinds"
+"SUPER+w" = "spawn_shell,pkill -x waytrogen || waytrogen"
+"SUPER+CTRL+t" = "spawn_shell,qs -c dashq ipc call popup toggle theme"
+"SUPER+CTRL+SHIFT+t" = "spawn_shell,pkill -x fuzzel || ~/.local/bin/theme-ctl mode menu"
+"SUPER+ALT+b" = "spawn_shell,pkill -x fuzzel || ~/.local/bin/theme-ctl bar menu"
+"SUPER+CTRL+b" = "spawn_shell,qs -c dashq ipc call popup toggle barpreset"
+"SUPER+CTRL+ALT+b" = "spawn,~/.local/bin/theme-ctl bar next"
+"SUPER+CTRL+ALT+SHIFT+b" = "spawn,~/.local/bin/theme-ctl bar prev"
+"SUPER+SHIFT+v" = "togglefloating"
+"SUPER+SHIFT+m" = "switch_proportion_preset"
+"SUPER+SHIFT+n" = "togglemaximizescreen"
+"SUPER+CTRL+l" = "spawn,dashq-lock"
+"SUPER+F9" = "spawn,~/.local/bin/toggle-night-mode"
+
+# Window focus navigation
+"SUPER+h" = "focusdir,left"
+"SUPER+l" = "focusdir,right"
+"SUPER+k" = "focusdir,up"
+"SUPER+j" = "focusdir,down"
+"SUPER+Left" = "focusdir,left"
+"SUPER+Right" = "focusdir,right"
+
+# Window movement
+"SUPER+SHIFT+h" = "exchange_client,left"
+"SUPER+SHIFT+l" = "exchange_client,right"
+"SUPER+SHIFT+k" = "exchange_client,up"
+"SUPER+SHIFT+j" = "exchange_client,down"
+
+# Resize focused window
+"SUPER+ALT+Left" = "resizewin,-50,+0"
+"SUPER+ALT+Right" = "resizewin,+50,+0"
+"SUPER+ALT+Up" = "resizewin,+0,-50"
+"SUPER+ALT+Down" = "resizewin,+0,+50"
+
+# Move floating window
+"SUPER+CTRL+Left" = "movewin,-50,+0"
+"SUPER+CTRL+Right" = "movewin,+50,+0"
+"SUPER+CTRL+Up" = "movewin,+0,-50"
+"SUPER+CTRL+Down" = "movewin,+0,+50"
+
+# Dynamic workspace navigation
+"SUPER+BracketLeft" = "viewtoleft,0"
+"SUPER+BracketRight" = "viewtoright,0"
+"SUPER+Up" = "viewtoleft,0"
+"SUPER+Down" = "viewtoright,0"
+
+# Move window between workspaces
+"SUPER+SHIFT+BracketLeft" = "tagtoleft,0"
+"SUPER+SHIFT+BracketRight" = "tagtoright,0"
+"SUPER+SHIFT+Left" = "tagtoleft,0"
+"SUPER+SHIFT+Right" = "tagtoright,0"
+"SUPER+SHIFT+Up" = "tagtoleft,0"
+"SUPER+SHIFT+Down" = "tagtoright,0"
+
+# Tags / Workspaces 1-9
+"SUPER+1" = "view,1,0"
+"SUPER+2" = "view,2,0"
+"SUPER+3" = "view,3,0"
+"SUPER+4" = "view,4,0"
+"SUPER+5" = "view,5,0"
+"SUPER+6" = "view,6,0"
+"SUPER+7" = "view,7,0"
+"SUPER+8" = "view,8,0"
+"SUPER+9" = "view,9,0"
+
+"SUPER+SHIFT+1" = "tag,1,0"
+"SUPER+SHIFT+2" = "tag,2,0"
+"SUPER+SHIFT+3" = "tag,3,0"
+"SUPER+SHIFT+4" = "tag,4,0"
+"SUPER+SHIFT+5" = "tag,5,0"
+"SUPER+SHIFT+6" = "tag,6,0"
+"SUPER+SHIFT+7" = "tag,7,0"
+"SUPER+SHIFT+8" = "tag,8,0"
+"SUPER+SHIFT+9" = "tag,9,0"
+
+# Fnott notifications
+"SUPER+BackSpace" = "spawn,fnottctl dismiss"
+"SUPER+SHIFT+BackSpace" = "spawn,fnottctl dismiss all"
+"SUPER+ALT+n" = "spawn,fnottctl actions"
+
+# Reload configuration
+"SUPER+r" = "reload_config"
+
+# Screenshots (grim + slurp + satty)
+"SUPER+SHIFT+s" = "spawn,~/.local/bin/screenshot region"
+"NONE+Print" = "spawn,~/.local/bin/screenshot full"
+"SUPER+Print" = "spawn,~/.local/bin/screenshot quick"
+"SUPER+ALT+Print" = "spawn,~/.local/bin/screenshot output"
+
+# Hardware / Media Keys (wpctl + brightnessctl)
+"NONE+XF86AudioRaiseVolume" = "spawn_shell,wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+"
+"NONE+XF86AudioLowerVolume" = "spawn_shell,wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"
+"NONE+XF86AudioMute" = "spawn_shell,wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"
+"NONE+XF86MonBrightnessUp" = "spawn,brightnessctl set +5%"
+"NONE+XF86MonBrightnessDown" = "spawn,brightnessctl set 5%-"
+
+[mousebind.default]
+"SUPER+btn_left" = "moveresize,curmove"
+"SUPER+btn_right" = "moveresize,curresize"
+
+[axisbind.default]
+"SUPER+UP" = "viewtoleft,0"
+"SUPER+DOWN" = "viewtoright,0"

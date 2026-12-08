@@ -1,0 +1,8 @@
+{
+  "name": "graphite-mono",
+  "label": "Graphite Mono",
+  "mode": "dark",
+  "seed": "#9e9e9e",
+  "scheme": "scheme-monochrome",
+  "contrast": 0.2
+}

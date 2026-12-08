@@ -1,0 +1,44 @@
+󱓞 Launch · Terminal    │ Mod + Return           — Open Foot terminal
+󱓞 Launch · Terminal    │ Mod + T                — Open Foot terminal
+󱓞 Launch · Apps        │ Mod + Space            — Open Application Launcher (Fuzzel)
+󱓞 Launch · Apps        │ Mod + D / Mod + Alt + E — Open Thunar file manager
+󱓞 Launch · Apps        │ Mod + F                — Open Firefox browser
+󱓞 Launch · AI          │ Mod + A                — Open Antigravity
+󱓞 Launch · System      │ Mod + Shift + B        — Open Btop System Monitor
+󱓞 Launch · System      │ Mod + Shift + Q        — Reload dashq (Quickshell)
+󱓞 Launch · Hints       │ Mod + Ctrl + K         — Toggle Keybindings Cheat Sheet
+󱓞 Launch · Theming     │ Mod + W                — Open Waytrogen Wallpaper Picker
+󰏘 Launch · Theming     │ Mod + Ctrl + T         — Toggle dashq Dynamic Theming Popup
+󱓞 Launch · Theming     │ Mod + Ctrl + Shift + T — Theme Mode Menu (auto/dark/light/theme)
+󰕰 Bar · Layout         │ Mod + Alt + B          — Bar Layout Picker (Fuzzel)
+󰕰 Bar · Layout         │ Mod + Ctrl + B         — Toggle dashq Bar Preset Popup
+󰕰 Bar · Layout         │ Mod + Ctrl + Alt + B   — Next Bar Layout
+󰕰 Bar · Layout         │ Mod + Ctrl + Alt + Shift + B — Previous Bar Layout
+󱓞 Launch · Theming     │ Mod + F9               — Toggle Night Mode (wlsunset)
+󰄀 System · Screenshot  │ Mod + Shift + S        — Region Screenshot (Satty)
+󰄀 System · Screenshot  │ Print                  — Fullscreen Screenshot (Satty)
+󰄀 System · Screenshot  │ Mod + Print            — Quick Region Save + Copy
+󰄀 System · Screenshot  │ Mod + Alt + Print      — Output Screenshot (Satty)
+󰒓 System · Notify      │ Mod + BackSpace        — Dismiss active notification (fnott)
+󰒓 System · Notify      │ Mod + Shift + BackSpace — Dismiss all notifications (fnott)
+󰒓 System · Notify      │ Mod + Alt + N          — Show notification actions (fnott)
+󰒓 System · Session     │ Mod + Ctrl + L         — Lock screen (dashq-lock)
+󰒓 System · Session     │ Mod + Shift + E        — Power / Logout menu
+󰒓 System · Config      │ Mod + R                — Reload MangoWM config
+󰍹 Windows · Actions    │ Mod + Q                — Close focused window
+󰍹 Windows · Layout     │ Mod + Shift + V        — Toggle floating state
+󰍹 Windows · Size       │ Mod + Shift + M        — Toggle window width preset
+󰍹 Windows · Size       │ Mod + Shift + N        — Toggle maximize screen
+󰍹 Windows · Focus      │ Mod + H/J/K/L / Left/Right — Focus left / down / up / right
+󰍹 Windows · Swap       │ Mod + Shift + H/J/K/L  — Swap window directionally
+󰍹 Windows · Resize     │ Mod + Alt + Arrows     — Resize window (+/- 50px)
+󰍹 Windows · Move       │ Mod + Ctrl + Arrows    — Move floating window (+/- 50px)
+󰕰 Layout · Mode        │ Mod + N                — Cycle layouts
+󰕰 Layout · Mode        │ Mod + S / Mod + Alt + S — Scroller / Vertical Scroller
+󰕰 Layout · Mode        │ Mod + Alt + T / Mod + M — Tile / Monocle
+󰕰 Layout · Scroller    │ Mod + Alt + 1 / 2 / 3  — Set proportion (33% / 50% / 100%)
+󰕰 Layout · Overview    │ Mod + Tab / Alt + Tab  — Overview / Jump mode
+󰕰 Layout · Switcher    │ Alt + Grave            — Window switcher
+󰕰 Layout · Tags        │ Mod + 1..9             — Switch to tag 1..9
+󰕰 Layout · Tags        │ Mod + Shift + 1..9     — Move window to tag 1..9
+󰕰 Layout · Tags        │ Mod + Up/Down / Scroll — Previous / next tag

@@ -1,0 +1,117 @@
+#![enable(implicit_some)]
+#![enable(unwrap_newtypes)]
+#![enable(unwrap_variant_newtypes)]
+(
+    default_album_art_path: None,
+    draw_borders: false,
+    show_song_table_header: false,
+    symbols: (song: "🎵", dir: "📁", playlist: "🎼", marker: "\u{e0b0}"),
+    layout: Split(
+        direction: Vertical,
+        panes: [
+            (
+                size: "4",
+                borders: "ALL",
+                pane: Pane(Header),
+            ),
+            (
+                size: "3",
+                background_color: "{{colors.surface.default.hex}}",
+                pane: Pane(Tabs),
+            ),
+            (
+                size: "100%",
+                borders: "ALL",
+                pane: Pane(TabContent),
+            ),
+            (
+                size: "3",
+                borders: "ALL",
+                pane: Pane(ProgressBar),
+            ),
+        ],
+    ),
+    progress_bar: (
+        symbols: ["", "", "⭘", " ", " "],
+        track_style: (bg: "{{colors.surface_container_highest.default.hex}}"),
+        elapsed_style: (fg: "{{colors.primary.default.hex}}", bg: "{{colors.surface_container_highest.default.hex}}"),
+        thumb_style: (fg: "{{colors.tertiary.default.hex}}", bg: "{{colors.surface_container_highest.default.hex}}"),
+    ),
+    scrollbar: (
+        symbols: ["│", "█", "▲", "▼"],
+        track_style: (),
+        ends_style: (),
+        thumb_style: (fg: "{{colors.secondary.default.hex}}"),
+    ),
+    browser_column_widths: [20, 38, 42],
+    text_color: "{{colors.on_surface.default.hex}}",
+    background_color: "{{colors.surface.default.hex}}",
+    header_background_color: None,
+    modal_background_color: None,
+    modal_backdrop: false,
+    tab_bar: (
+        active_style: (fg: "{{colors.on_primary.default.hex}}", bg: "{{colors.primary.default.hex}}", modifiers: "Bold"),
+        inactive_style: (fg: "{{colors.on_surface_variant.default.hex}}"),
+    ),
+    borders_style: (fg: "{{colors.outline_variant.default.hex}}"),
+    highlighted_item_style: (fg: "{{colors.primary.default.hex}}", modifiers: "Bold"),
+    current_item_style: (fg: "{{colors.on_primary_container.default.hex}}", bg: "{{colors.primary_container.default.hex}}", modifiers: "Bold"),
+    highlight_border_style: (fg: "{{colors.primary.default.hex}}"),
+    song_table_format: [
+        (
+            prop: (kind: Property(Artist), style: (fg: "{{colors.secondary.default.hex}}"), default: (kind: Text("Unknown"))),
+            width: "34%",
+            alignment: Left,
+        ),
+        (
+            prop: (kind: Text("-"), style: (fg: "{{colors.outline.default.hex}}"), default: (kind: Text("Unknown"))),
+            width: "1",
+            alignment: Center,
+        ),
+        (
+            prop: (kind: Property(Title), style: (fg: "{{colors.primary.default.hex}}"), default: (kind: Text("Unknown"))),
+            width: "50%",
+            alignment: Left,
+        ),
+        (
+            prop: (kind: Property(Duration), style: (fg: "{{colors.on_surface_variant.default.hex}}"), default: (kind: Text("--:--"))),
+            width: "16%",
+            alignment: Right,
+        ),
+    ],
+    header: (
+        rows: [
+            (
+                left: [
+                    (kind: Text("["), style: (fg: "{{colors.primary.default.hex}}", modifiers: "Bold")),
+                    (kind: Property(Status(State)), style: (fg: "{{colors.primary.default.hex}}", modifiers: "Bold")),
+                    (kind: Text("]"), style: (fg: "{{colors.primary.default.hex}}", modifiers: "Bold"))
+                ],
+                center: [
+                    (kind: Property(Song(Title)), style: (fg: "{{colors.primary.default.hex}}", modifiers: "Bold"), default: (kind: Text("No Song"), style: (fg: "{{colors.primary.default.hex}}", modifiers: "Bold")))
+                ],
+                right: [
+                    (kind: Property(Widget(Volume)), style: (fg: "{{colors.secondary.default.hex}}"))
+                ]
+            ),
+            (
+                left: [
+                    (kind: Property(Status(Elapsed)), style: (fg: "{{colors.on_surface_variant.default.hex}}")),
+                    (kind: Text(" / "), style: (fg: "{{colors.outline.default.hex}}")),
+                    (kind: Property(Status(Duration)), style: (fg: "{{colors.on_surface_variant.default.hex}}")),
+                    (kind: Text(" ("), style: (fg: "{{colors.outline.default.hex}}")),
+                    (kind: Property(Status(Bitrate)), style: (fg: "{{colors.on_surface_variant.default.hex}}")),
+                    (kind: Text(" kbps)"), style: (fg: "{{colors.outline.default.hex}}"))
+                ],
+                center: [
+                    (kind: Property(Song(Artist)), style: (fg: "{{colors.primary.default.hex}}", modifiers: "Bold"), default: (kind: Text("Unknown"), style: (fg: "{{colors.primary.default.hex}}", modifiers: "Bold"))),
+                    (kind: Text(" - "), style: (fg: "{{colors.outline.default.hex}}")),
+                    (kind: Property(Song(Album)), style: (fg: "{{colors.on_surface_variant.default.hex}}"), default: (kind: Text("Unknown Album"), style: (fg: "{{colors.on_surface_variant.default.hex}}")))
+                ],
+                right: [
+                    (kind: Property(Widget(States(active_style: (fg: "{{colors.primary.default.hex}}", modifiers: "Bold"), separator_style: (fg: "{{colors.outline_variant.default.hex}}")))))
+                ]
+            )
+        ],
+    ),
+)

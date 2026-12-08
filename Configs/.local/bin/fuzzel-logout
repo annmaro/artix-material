@@ -6,22 +6,26 @@ if pgrep -x fuzzel >/dev/null 2>&1; then
   exit 0
 fi
 
-choice=$(printf "Lock\nLogout\nSuspend\nReboot\nShutdown" | fuzzel --dmenu --prompt="Power > " --lines=5) || exit 0
+CFG="${XDG_CONFIG_HOME:-$HOME/.config}/fuzzel/fuzzel-logout.ini"
+args=(--dmenu --prompt="󰐥  " --placeholder="Power menu..." --lines=6 --width=24)
+[[ -f "$CFG" ]] && args+=(--config="$CFG")
+
+choice=$(
+  printf '%b\n' \
+    "Lock\0icon\x1fsystem-lock-screen" \
+    "Logout\0icon\x1fsystem-log-out" \
+    "Suspend\0icon\x1fsystem-suspend" \
+    "Hibernate\0icon\x1fsystem-suspend-hibernate" \
+    "Reboot\0icon\x1fsystem-reboot" \
+    "Shutdown\0icon\x1fsystem-shutdown" |
+    fuzzel "${args[@]}"
+) || exit 0
 
 case "$choice" in
-  Lock)
-    exec dashq-lock
-    ;;
-  Logout)
-    exec umbriel msg session-quit skip-confirmation
-    ;;
-  Suspend)
-    exec loginctl suspend
-    ;;
-  Reboot)
-    exec loginctl reboot
-    ;;
-  Shutdown)
-    exec loginctl poweroff
-    ;;
+  Lock) exec dashq-lock ;;
+  Logout) exec mmsg dispatch quit ;;
+  Suspend) exec loginctl suspend ;;
+  Hibernate) exec loginctl hibernate ;;
+  Reboot) exec loginctl reboot ;;
+  Shutdown) exec loginctl poweroff ;;
 esac
