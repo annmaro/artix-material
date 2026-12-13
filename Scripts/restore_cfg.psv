@@ -10,6 +10,7 @@
 S|${HOME}/.config/mango|config.toml|mangowm-git
 P|${HOME}/.config/dashq|config.json|quickshell-git
 S|${HOME}/.config/dashq|layouts|quickshell-git
+S|${HOME}/.config/swayidle|config|swayidle
 
 # Terminal, Launcher & Notifications
 S|${HOME}/.config/foot|foot.ini osc-colors.sh|foot

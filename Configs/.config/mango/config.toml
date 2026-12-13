@@ -155,7 +155,7 @@ unfocused_opacity = 1.0
 force_fake_maximize = 1
 scroller_proportion = 1.0
 scroller_proportion_single = 1.0
-app_id = "^(helium|firefox|floorp|vivaldi-stable|snd-komelia-MainKt|.vimb-wrapped_|easyeffects|gapless)$"
+app_id = "^(helium|firefox|floorp|vivaldi-stable|thorium-browser|Thorium-browser|SiYuan|siyuan|org\\.b3log\\.siyuan|snd-komelia-MainKt|.vimb-wrapped_|easyeffects|gapless)$"
 
 [[rule.window_rule]]
 focused_opacity = 0.70

@@ -1,0 +1,7 @@
+# Swayidle configuration (ported from nixri for Artix + MangoWM)
+# Lock screen via dashq-lock after 10 minutes, turn off displays after 15 minutes.
+
+timeout 600 '$HOME/.local/bin/dashq-lock'
+timeout 900 'mmsg dispatch sleep_monitor,all || wlr-randr --output eDP-1 --off || true' resume 'mmsg dispatch wakeup_monitor,all || wlr-randr --output eDP-1 --on || true'
+before-sleep '$HOME/.local/bin/dashq-lock --force'
+lock '$HOME/.local/bin/dashq-lock --force'

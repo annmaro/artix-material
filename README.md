@@ -2,7 +2,7 @@
 
 > **Status:** Work in progress — actively iterating on stability and app coverage.
 
-Personal Wayland desktop configuration for **Artix Linux** (`dinit` + `turnstile`) built around **MangoWM**, **sysc-greet** (`greetd`), **dashq** ([annmaro/dashq](https://github.com/annmaro/dashq)), and a **HyDE-inspired** dynamic theming & layout workflow powered by **Matugen**.
+Personal Wayland desktop configuration for **Artix Linux** (`dinit` + `turnstile`) built around **MangoWM**, **LiDM**, **dashq** ([annmaro/dashq](https://github.com/annmaro/dashq)), and a **HyDE-inspired** dynamic theming & layout workflow powered by **Matugen**.
 
 ## Repository Structure
 
@@ -22,12 +22,12 @@ Personal Wayland desktop configuration for **Artix Linux** (`dinit` + `turnstile
 │   │   ├── gtk-3.0/ gtk-4.0/ # GTK theming & dark/light mode sync
 │   │   ├── waytrogen/        # Wallpaper manager
 │   │   └── dinit.d/          # User dinit services (dbus, pipewire, wireplumber, rmpd, syncthing, surge)
-│   ├── etc/                  # System greetd, PAM & pihole configs
+│   ├── etc/                  # System LiDM & pihole configs
 │   ├── usr/share/wayland-sessions/ # mango.desktop launching start-mango
 │   └── .local/bin/           # start-mango, mango-autostart, theme-ctl, fuzzel-logout, etc.
 ├── Scripts/
-│   ├── install.sh            # Main installer (packages, dashq, restore, dinit, greetd, pihole)
-│   ├── setup_greetd.sh       # Installs/configures greetd + sysc-greet-mango + turnstile
+│   ├── install.sh            # Main installer (packages, dashq, restore, dinit, lidm, pihole)
+│   ├── setup_lidm.sh         # Installs/configures LiDM + turnstile + mango.desktop
 │   ├── setup_pihole.sh       # Installs/configures Docker + Pi-hole container & dnsmasq records
 │   ├── restore_cfg.sh        # Symlink (default) or copy-with-backup (--copy)
 │   ├── restore_cfg.psv       # Pipe-separated manifest (HyDE format)
@@ -85,7 +85,7 @@ theme-ctl status
 
 ### 1. Prerequisites
 
-On a fresh **Artix Linux (`dinit`)** system, install `git`, `base-devel`, and an AUR helper (`paru` or `yay`) so AUR packages in `Scripts/pkg_core.lst` and `Scripts/pkg_extra.lst` (such as `mangowm-git`, `quickshell-git`, `sysc-greet-mango`, `gslapper`, `waytrogen-bin`, and `matugen-bin`) can be installed:
+On a fresh **Artix Linux (`dinit`)** system, install `git`, `base-devel`, and an AUR helper (`paru` or `yay`) so AUR packages in `Scripts/pkg_core.lst` and `Scripts/pkg_extra.lst` (such as `mangowm-git`, `quickshell-git`, `lidm`, `lidm-dinit`, `waytrogen-bin`, and `matugen-bin`) can be installed:
 
 ```bash
 sudo pacman -S --needed git base-devel
@@ -122,7 +122,7 @@ Or run individual stages as needed:
 ./Scripts/install.sh --dashq      # -q: clone/link ~/Projects/dashq -> ~/.config/quickshell/dashq
 ./Scripts/install.sh --restore    # -r: symlink Configs/ into $HOME (backs up existing files)
 ./Scripts/install.sh --services   # -s: enable user dinit services (dbus, pipewire, wireplumber, rmpd, syncthing, surge)
-./Scripts/install.sh --greetd     # -g: configure greetd + sysc-greet-mango + turnstile + mango.desktop (sudo)
+./Scripts/install.sh --lidm       # -l: configure LiDM + turnstile + mango.desktop (sudo)
 ./Scripts/install.sh --pihole     # -p: configure Docker + Pi-hole container & dnsmasq records (sudo)
 ./Scripts/restore_cfg.sh --copy   # copy files with P/S/O flags instead of symlinking
 ```
@@ -146,7 +146,7 @@ theme-ctl wallpaper random
 ### 6. Post-Install & Machine-Specific Notes
 
 - **PATH:** Ensure `~/.local/bin` is in your shell `PATH` so `start-mango`, `mango-autostart`, `theme-ctl`, `matugen-apply`, `fuzzel-logout`, and `dashq-*` helpers resolve cleanly.
-- **Greeter (`greetd` + `sysc-greet-mango` + `turnstile`):** Run `./Scripts/setup_greetd.sh` (or `./Scripts/install.sh --greetd`) to install `greetd`, `greetd-dinit`, and `sysc-greet-mango`, configure `/etc/greetd/config.toml` (`vt = 7`), ensure `/etc/pam.d/greetd` includes `system-login` (`pam_turnstile.so`), install `/usr/local/bin/start-mango` and `/usr/share/wayland-sessions/mango.desktop`, and enable `greetd` in `dinit`.
+- **Display Manager (`LiDM` + `turnstile`):** Run `./Scripts/setup_lidm.sh` (or `./Scripts/install.sh --lidm`) to remove any legacy `greetd`/`sysc-greet-mango` setup, install `lidm` and `lidm-dinit`, install `/etc/lidm.ini`, `/usr/local/bin/start-mango`, and `/usr/share/wayland-sessions/mango.desktop`, and enable `lidm` in `dinit` (`tty7`).
 - **Display output:** Adjust `monitor_rule` in `Configs/.config/mango/config.toml` for your displays, then validate with `mango -p -c Configs/.config/mango/config.toml`.
 
 ## License

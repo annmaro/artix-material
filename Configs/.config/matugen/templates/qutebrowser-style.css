@@ -1,0 +1,65 @@
+:root {
+  --qb-base00: {{colors.surface.default.hex}};
+  --qb-base01: {{colors.surface_container_low.default.hex}};
+  --qb-base02: {{colors.surface_container.default.hex}};
+  --qb-base03: {{colors.surface_container_high.default.hex}};
+  --qb-base04: {{colors.outline.default.hex}};
+  --qb-base05: {{colors.on_surface.default.hex}};
+  --qb-base08: {{colors.error.default.hex}};
+  --qb-base0A: {{colors.tertiary.default.hex}};
+  --qb-base0B: {{colors.primary.default.hex}};
+  --qb-base0C: {{colors.secondary.default.hex}};
+  --qb-base0D: {{colors.primary.default.hex}};
+}
+
+/* 1. Clear body background image */
+html, body {
+    background: var(--qb-base00) !important;
+    background-color: var(--qb-base00) !important;
+    background-image: none !important;
+    color: var(--qb-base05) !important;
+}
+
+/* 2. Force containers, tables, and forum blocks to adopt base dark colors */
+div, main, article, section, header, footer, nav, aside,
+table, thead, tbody, tfoot, tr, td, th,
+ul, ol, li, dl, dt, dd {
+    background-color: var(--qb-base00) !important;
+    background-image: none !important;
+    color: var(--qb-base05) !important;
+    border-color: var(--qb-base02) !important;
+}
+
+/* 3. Text and Headings */
+h1, h2, h3, h4, h5, h6 {
+    color: var(--qb-base0D) !important;
+    background-color: transparent !important;
+}
+p, span, label {
+    color: var(--qb-base05) !important;
+}
+
+/* 4. Links */
+a, a * {
+    color: var(--qb-base0C) !important;
+}
+a:hover, a:focus, a:hover *, a:focus * {
+    color: var(--qb-base0A) !important;
+}
+a:visited, a:visited * {
+    color: var(--qb-base08) !important;
+}
+
+/* 5. Form controls and Code blocks */
+input, textarea, select, button, pre, code {
+    background-color: var(--qb-base01) !important;
+    background-image: none !important;
+    color: var(--qb-base05) !important;
+    border: 1px solid var(--qb-base03) !important;
+}
+
+/* 6. Preserve media, comic covers, and badges */
+img, svg, video, canvas, picture,
+[class*="cover"], [class*="avatar"], [class*="badge"] {
+    background-color: transparent !important;
+}

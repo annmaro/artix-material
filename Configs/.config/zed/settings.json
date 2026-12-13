@@ -1,10 +1,19 @@
 {
+  "icon_theme": {
+    "mode": "system",
+    "light": "Zed (Default)",
+    "dark": "Zed (Default)"
+  },
+  "session": {
+    "trust_all_worktrees": true
+  },
+  "vim_mode": true,
   "theme": {
     "mode": "system",
     "light": "Matugen Light",
     "dark": "Matugen Dark"
   },
   "buffer_font_family": "JetBrainsMono Nerd Font",
-  "buffer_font_size": 15,
-  "ui_font_size": 15
+  "buffer_font_size": 20.0,
+  "ui_font_size": 20.0
 }

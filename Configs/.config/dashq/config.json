@@ -1,6 +1,6 @@
 {
   "bar": {
-    "preset": "hyde-02-sysinfo",
+    "preset": "default",
     "opacity": 0.78,
     "widgets": {
       "start": [

@@ -13,6 +13,8 @@ mpv
 mpv-mpris
 yt-dlp
 firefox
+qutebrowser
+python-adblock
 keepassxc
 easyeffects
 syncthing
@@ -25,3 +27,4 @@ ripgrep
 bat
 zoxide
 antigravity
+ttf-material-symbols-variable-git

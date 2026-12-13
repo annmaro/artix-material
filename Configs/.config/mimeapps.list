@@ -1,20 +1,120 @@
 [Default Applications]
-x-scheme-handler/http=firefox.desktop
-x-scheme-handler/https=firefox.desktop
-text/html=firefox.desktop
-application/xhtml+xml=firefox.desktop
+# PDFs
+application/pdf=io.github.JakubMelka.Pdf4qt.Pdf4QtViewer.desktop;pdf4qtviewer.desktop;firefox.desktop
+application/x-pdf=io.github.JakubMelka.Pdf4qt.Pdf4QtViewer.desktop;pdf4qtviewer.desktop;firefox.desktop
+
+# Web browser
+x-scheme-handler/http=firefox.desktop;org.qutebrowser.qutebrowser.desktop;vimb.desktop
+x-scheme-handler/https=firefox.desktop;org.qutebrowser.qutebrowser.desktop;vimb.desktop
+x-scheme-handler/about=firefox.desktop;org.qutebrowser.qutebrowser.desktop;vimb.desktop
+x-scheme-handler/unknown=firefox.desktop;org.qutebrowser.qutebrowser.desktop;vimb.desktop
+text/html=firefox.desktop;org.qutebrowser.qutebrowser.desktop;vimb.desktop
+application/xhtml+xml=firefox.desktop;org.qutebrowser.qutebrowser.desktop;vimb.desktop
+application/x-extension-htm=firefox.desktop;org.qutebrowser.qutebrowser.desktop;vimb.desktop
+application/x-extension-html=firefox.desktop;org.qutebrowser.qutebrowser.desktop;vimb.desktop
+application/x-extension-shtml=firefox.desktop;org.qutebrowser.qutebrowser.desktop;vimb.desktop
+application/x-extension-xhtml=firefox.desktop;org.qutebrowser.qutebrowser.desktop;vimb.desktop
+application/x-extension-xht=firefox.desktop;org.qutebrowser.qutebrowser.desktop;vimb.desktop
+
+# Text, code, and markdown
+text/plain=org.neovim.nvim.desktop;nvim.desktop;dev.zed.Zed.desktop;antigravity.desktop
+text/x-c=org.neovim.nvim.desktop;nvim.desktop;dev.zed.Zed.desktop;antigravity.desktop
+text/x-c++=org.neovim.nvim.desktop;nvim.desktop;dev.zed.Zed.desktop;antigravity.desktop
+text/x-python=org.neovim.nvim.desktop;nvim.desktop;dev.zed.Zed.desktop;antigravity.desktop
+text/x-shellscript=org.neovim.nvim.desktop;nvim.desktop;dev.zed.Zed.desktop;antigravity.desktop
+application/x-shellscript=org.neovim.nvim.desktop;nvim.desktop;dev.zed.Zed.desktop;antigravity.desktop
+application/json=org.neovim.nvim.desktop;nvim.desktop;dev.zed.Zed.desktop;antigravity.desktop
+application/x-yaml=org.neovim.nvim.desktop;nvim.desktop;dev.zed.Zed.desktop;antigravity.desktop
+text/yaml=org.neovim.nvim.desktop;nvim.desktop;dev.zed.Zed.desktop;antigravity.desktop
+application/toml=org.neovim.nvim.desktop;nvim.desktop;dev.zed.Zed.desktop;antigravity.desktop
+application/xml=org.neovim.nvim.desktop;nvim.desktop;dev.zed.Zed.desktop;antigravity.desktop
+text/csv=org.neovim.nvim.desktop;nvim.desktop;dev.zed.Zed.desktop;antigravity.desktop
+text/markdown=com.logseq.Logseq.desktop;logseq.desktop;org.neovim.nvim.desktop;nvim.desktop;dev.zed.Zed.desktop
+
+# Images
 image/png=org.nomacs.ImageLounge.desktop;nomacs.desktop
 image/jpeg=org.nomacs.ImageLounge.desktop;nomacs.desktop
 image/gif=org.nomacs.ImageLounge.desktop;nomacs.desktop
 image/webp=org.nomacs.ImageLounge.desktop;nomacs.desktop
 image/bmp=org.nomacs.ImageLounge.desktop;nomacs.desktop
 image/tiff=org.nomacs.ImageLounge.desktop;nomacs.desktop
+image/svg+xml=org.nomacs.ImageLounge.desktop;nomacs.desktop
+image/jxl=org.nomacs.ImageLounge.desktop;nomacs.desktop
+image/avif=org.nomacs.ImageLounge.desktop;nomacs.desktop
+image/heif=org.nomacs.ImageLounge.desktop;nomacs.desktop
+image/heic=org.nomacs.ImageLounge.desktop;nomacs.desktop
+image/x-icon=org.nomacs.ImageLounge.desktop;nomacs.desktop
+image/vnd.microsoft.icon=org.nomacs.ImageLounge.desktop;nomacs.desktop
+
+# Video and audio
 video/mp4=mpv.desktop
 video/mkv=mpv.desktop
 video/x-matroska=mpv.desktop
 video/webm=mpv.desktop
+video/avi=mpv.desktop
+video/x-msvideo=mpv.desktop
+video/quicktime=mpv.desktop
+video/x-flv=mpv.desktop
+video/x-ms-wmv=mpv.desktop
+video/ogg=mpv.desktop
+video/3gpp=mpv.desktop
+video/mpeg=mpv.desktop
+video/mp2t=mpv.desktop
+audio/mpeg=mpv.desktop
+audio/mp3=mpv.desktop
+audio/flac=mpv.desktop
+audio/x-flac=mpv.desktop
+audio/ogg=mpv.desktop
+audio/x-vorbis+ogg=mpv.desktop
+audio/opus=mpv.desktop
+audio/x-opus+ogg=mpv.desktop
+audio/aac=mpv.desktop
+audio/mp4=mpv.desktop
+audio/x-m4a=mpv.desktop
+audio/wav=mpv.desktop
+audio/x-wav=mpv.desktop
+audio/webm=mpv.desktop
+
+# Archives
 application/zip=org.gnome.FileRoller.desktop
 application/x-tar=org.gnome.FileRoller.desktop
 application/x-7z-compressed=org.gnome.FileRoller.desktop
 application/x-rar=org.gnome.FileRoller.desktop
+application/vnd.rar=org.gnome.FileRoller.desktop
+application/gzip=org.gnome.FileRoller.desktop
+application/x-gzip=org.gnome.FileRoller.desktop
+application/x-bzip2=org.gnome.FileRoller.desktop
+application/x-xz=org.gnome.FileRoller.desktop
+application/zstd=org.gnome.FileRoller.desktop
+application/x-zstd=org.gnome.FileRoller.desktop
+application/x-compressed-tar=org.gnome.FileRoller.desktop
+application/x-bzip-compressed-tar=org.gnome.FileRoller.desktop
+application/x-xz-compressed-tar=org.gnome.FileRoller.desktop
+
+# Torrents
+application/x-bittorrent=org.qbittorrent.qBittorrent.desktop;qbittorrent.desktop
+x-scheme-handler/magnet=org.qbittorrent.qBittorrent.desktop;qbittorrent.desktop
+
+# Passwords
+application/x-keepass2=org.keepassxc.KeePassXC.desktop
+
+# Email and calendar
+x-scheme-handler/mailto=thunderbird.desktop
+message/rfc822=thunderbird.desktop
+text/calendar=thunderbird.desktop
+application/x-ics=thunderbird.desktop
+
+# E-books and comics
+application/epub+zip=calibre-ebook-viewer.desktop;calibre-gui.desktop
+application/x-mobipocket-ebook=calibre-ebook-viewer.desktop;calibre-gui.desktop
+application/vnd.amazon.ebook=calibre-ebook-viewer.desktop;calibre-gui.desktop
+application/vnd.comicbook+zip=Komelia.desktop
+application/vnd.comicbook-rar=Komelia.desktop
+application/x-cbz=Komelia.desktop
+application/x-cbr=Komelia.desktop
+
+# Music streaming
+x-scheme-handler/spotify=spotify.desktop
+
+# Folders (file manager)
 inode/directory=thunar.desktop

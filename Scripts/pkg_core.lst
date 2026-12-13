@@ -1,14 +1,11 @@
-# Core Artix + MangoWM + dashq + greetd/sysc-greet stack
+# Core Artix + MangoWM + dashq + LiDM stack
 # Format: package_name (comments start with #)
 
 # Compositor, Greeter & Shell
 mangowm-git
 quickshell-git
-greetd
-greetd-dinit
-sysc-greet-mango
-kitty
-gslapper
+lidm
+lidm-dinit
 turnstile
 turnstile-dinit
 
@@ -27,6 +24,8 @@ imagemagick
 grim
 slurp
 satty
+swayidle
+wlr-randr
 wl-clipboard
 cliphist
 wlsunset

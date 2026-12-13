@@ -9,7 +9,7 @@ DO_INSTALL=0
 DO_RESTORE=0
 DO_SERVICES=0
 DO_DASHQ=0
-DO_GREETD=0
+DO_LIDM=0
 DO_PIHOLE=0
 RESTORE_MODE="--link"
 DRY_RUN=0
@@ -28,7 +28,7 @@ Options:
   -c, --copy        Use HyDE-style copy-with-backup mode for --restore
   -q, --dashq       Clone/link ~/Projects/dashq to ~/.config/quickshell/dashq
   -s, --services    Enable Artix user dinit services (dbus, pipewire, wireplumber, rmpd, syncthing, surge)
-  -g, --greetd      Configure system greetd + sysc-greet-mango + turnstile + mango.desktop (uses sudo)
+  -l, --lidm        Configure system LiDM + turnstile + mango.desktop (uses sudo)
   -p, --pihole      Configure Docker + Pi-hole container & custom dnsmasq records (uses sudo)
   -t, --test        Dry-run (no filesystem or package changes)
   -h, --help        Show this help message
@@ -45,7 +45,7 @@ while [[ $# -gt 0 ]]; do
         -c|--copy) RESTORE_MODE="--copy"; shift ;;
         -q|--dashq) DO_DASHQ=1; shift ;;
         -s|--services) DO_SERVICES=1; shift ;;
-        -g|--greetd) DO_GREETD=1; shift ;;
+        -l|--lidm) DO_LIDM=1; shift ;;
         -p|--pihole) DO_PIHOLE=1; shift ;;
         -t|--test) DRY_RUN=1; shift ;;
         -h|--help) show_help; exit 0 ;;
@@ -53,7 +53,7 @@ while [[ $# -gt 0 ]]; do
     esac
 done
 
-if [[ "$DO_INSTALL" -eq 0 && "$DO_RESTORE" -eq 0 && "$DO_SERVICES" -eq 0 && "$DO_DASHQ" -eq 0 && "$DO_GREETD" -eq 0 && "$DO_PIHOLE" -eq 0 ]]; then
+if [[ "$DO_INSTALL" -eq 0 && "$DO_RESTORE" -eq 0 && "$DO_SERVICES" -eq 0 && "$DO_DASHQ" -eq 0 && "$DO_LIDM" -eq 0 && "$DO_PIHOLE" -eq 0 ]]; then
     DO_INSTALL=1
     DO_RESTORE=1
     DO_DASHQ=1
@@ -166,11 +166,11 @@ if [[ "$DO_SERVICES" -eq 1 ]]; then
     bash "${SCRIPT_DIR}/restore_svc.sh" "${args[@]}"
 fi
 
-if [[ "$DO_GREETD" -eq 1 ]]; then
+if [[ "$DO_LIDM" -eq 1 ]]; then
     args=()
     [[ "$DRY_RUN" -eq 1 ]] && args+=(--test)
     [[ -n "$NOCONFIRM" ]] && args+=(--noconfirm)
-    bash "${SCRIPT_DIR}/setup_greetd.sh" "${args[@]}"
+    bash "${SCRIPT_DIR}/setup_lidm.sh" "${args[@]}"
 fi
 
 if [[ "$DO_PIHOLE" -eq 1 ]]; then
